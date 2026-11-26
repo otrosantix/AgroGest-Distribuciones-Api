@@ -1,0 +1,37 @@
+/* codigo-de-verificacion.css - Se carga después de css/common.css */
+
+.titulo-verificacion {
+    color: var(--dorado);
+}
+
+.btn-verificar {
+    background-color: var(--dorado);
+    border-color: var(--dorado);
+    color: #fff;
+}
+
+.btn-verificar:hover,
+.btn-verificar:focus {
+    background-color: var(--dorado-oscuro);
+    border-color: var(--dorado-oscuro);
+    color: #fff;
+}
+
+.link-dorado {
+    color: var(--dorado);
+}
+
+.link-dorado:hover {
+    color: var(--dorado-oscuro);
+    text-decoration: underline !important;
+}
+
+.otp-input {
+    width: 50px;
+    height: 55px;
+}
+
+.otp-input:focus {
+    border-color: var(--dorado);
+    box-shadow: 0 0 0 0.2rem rgba(216, 149, 0, 0.22);
+}

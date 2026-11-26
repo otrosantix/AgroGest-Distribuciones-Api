@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle del pedido #PED-0051 - AgroGest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/detalle-pedido.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-agrogest">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html">
+                <img src="img/Logo.jpg" alt="Logo AgroGest" width="45" height="45">
+                <span class="titulo-logo">
+                    <span class="titulo-logo-nombre">AgroGest</span>
+                    <span class="titulo-logo-sub">Distribuciones</span>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                    aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav mx-auto gap-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="productos.html">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="Inventario-admin.html">Inventario</a></li>
+                    <li class="nav-item"><a class="nav-link" href="ventas.html">Ventas</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="control-pedidos.html" aria-current="page">Pedidos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reportes.html">Reportes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
+                </ul>
+
+                <!-- Menú desplegable de sesión -->
+                <div class="dropdown">
+                    <button class="btn btn-sesion dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        Administrador
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-agrogest">
+                        <li><h6 class="dropdown-header">Administrador</h6></li>
+                        <li><a class="dropdown-item" href="perfil.html">
+                            <i class="bi bi-person-circle me-2"></i>Mi perfil</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container page-main flex-grow-1 v1">
+
+        <!-- Ruta de navegación -->
+        <nav class="migas" aria-label="Ruta de navegación">
+            <a href="dashboard.html">Inicio</a> /
+            <a href="control-pedidos.html">Pedidos</a> /
+            <span id="migaPedido">Detalle de pedido #PED-0051</span>
+        </nav>
+
+        <!-- Título y botones -->
+        <div class="titulo-fila">
+            <h1 class="titulo">
+                Pedido <span id="tituloPedidoCodigo" class="codigo">#PED-0051</span>
+                <span class="badge-estado estado-transito" id="badge-estado">
+                    <i class="fa-solid fa-truck-fast" id="badge-icono"></i>
+                    <span id="badge-texto">En tránsito</span>
+                </span>
+            </h1>
+            <div class="botones-titulo">
+                <button class="btn-claro" id="btn-volver" type="button"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+                <button class="btn-dorado" id="btn-exportar" type="button"><i class="fa-regular fa-file"></i> Exportar PDF</button>
+            </div>
+        </div>
+
+        <!-- Tarjetas de resumen -->
+        <section class="grid-info">
+            <div class="tarjeta info-item">
+                <div class="icono-info"><i class="fa-regular fa-calendar"></i></div>
+                <div>
+                    <small>Fecha solicitud</small>
+                    <strong id="pedidoFecha">12 Ago 2026</strong>
+                    <small id="pedidoHora">04:15 PM</small>
+                </div>
+            </div>
+            <div class="tarjeta info-item">
+                <div class="icono-info"><i class="fa-solid fa-truck"></i></div>
+                <div>
+                    <small>Entrega estimada</small>
+                    <strong id="pedidoEntrega">19 Ago 2026</strong>
+                    <small>Por confirmar llegada</small>
+                </div>
+            </div>
+            <div class="tarjeta info-item">
+                <div class="icono-info"><i class="fa-solid fa-box"></i></div>
+                <div>
+                    <small>Insumos pedidos</small>
+                    <strong id="total-productos">2 productos</strong>
+                    <small>Envío parcial</small>
+                </div>
+            </div>
+            <div class="tarjeta info-item">
+                <div class="icono-info"><i class="fa-solid fa-dollar-sign"></i></div>
+                <div>
+                    <small>Total pedido</small>
+                    <strong id="total-tarjeta">$850.000 COP</strong>
+                    <small>IVA incluido</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- Proveedor y estado -->
+        <section class="dos-columnas">
+            <div class="tarjeta">
+                <h2 class="subtitulo" id="proveedorNombre"><i class="fa-regular fa-building icono-dorado"></i> Semillas del Campo</h2>
+                <ul class="datos-proveedor">
+                    <li><i class="fa-solid fa-globe"></i> <span id="proveedorNit">NIT: 800.123.456-3</span></li>
+                    <li><i class="fa-regular fa-envelope"></i> <span id="proveedorCorreo">ventas@semillascampo.com</span></li>
+                    <li><i class="fa-solid fa-phone"></i> <span id="proveedorTelefono">+57 601 555 1212</span></li>
+                </ul>
+            </div>
+
+            <div class="tarjeta caja-estado">
+                <label for="estado-pedido">Actualizar estado del pedido</label>
+                <select id="estado-pedido">
+                    <option value="pendiente">Pendiente</option>
+                    <option value="transito" selected>En tránsito</option>
+                    <option value="entregado">Entregado</option>
+                    <option value="cancelado">Cancelado</option>
+                </select>
+                <button class="btn-dorado" id="btn-guardar" type="button">Guardar cambios</button>
+            </div>
+        </section>
+
+        <!-- Tabla de insumos -->
+        <section class="tarjeta">
+            <div class="table-responsive">
+                <table class="tabla-insumos" id="tabla-insumos">
+                    <thead>
+                        <tr>
+                            <th>Insumo</th>
+                            <th class="num">Cantidad</th>
+                            <th class="num">Precio Unit.</th>
+                            <th class="num">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Totales -->
+            <div class="resumen">
+                <p><span>Subtotal:</span> <strong id="subtotal-general">$850.000</strong></p>
+                <p><span>Descuento proveedor:</span> <strong class="verde" id="descuento">-$0</strong></p>
+                <p><span>IVA (19%):</span> <span class="iva">Incluido</span></p>
+                <p class="total-final"><span>Total final:</span> <strong id="total-final">$850.000 COP</strong></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="footer-agrogest text-center">
+        <p>Desarrollado como proyecto de formación del SENA - Servicio Nacional de Aprendizaje, programa Tecnólogo en Análisis y Desarrollo de Software (ADSO).</p>
+        <p>&copy; 2026 AgroGest Distribuciones. Todos los derechos reservados.</p>
+        <p>Proyecto desarrollado con fines académicos.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/detalle-pedido.js"></script>
+</body>
+</html>

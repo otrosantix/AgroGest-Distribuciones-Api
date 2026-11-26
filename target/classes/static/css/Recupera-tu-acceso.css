@@ -1,0 +1,28 @@
+/* Recupera-tu-acceso.css - Se carga después de css/common.css */
+
+.text-principal {
+    color: var(--dorado) !important;
+}
+
+.bg-principal {
+    background-color: var(--dorado) !important;
+}
+
+.btn-principal {
+    background-color: var(--dorado);
+    border-color: var(--dorado);
+    color: #fff;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-principal:hover,
+.btn-principal:focus {
+    background-color: var(--dorado-oscuro);
+    border-color: var(--dorado-oscuro);
+    color: #fff;
+}
+
+.form-control:focus {
+    border-color: var(--dorado);
+    box-shadow: 0 0 0 0.2rem rgba(216, 149, 0, 0.22);
+}

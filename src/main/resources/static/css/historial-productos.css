@@ -1,0 +1,30 @@
+/* historial-productos.css - Se carga después de css/common.css */
+
+.filter-card {
+    border: 1px solid var(--borde-suave);
+    border-radius: 12px;
+    background-color: var(--blanco);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.chart-container {
+    border: 1px dashed #ced4da;
+    border-radius: 12px;
+    background-color: #fafbfc;
+    position: relative;
+    min-height: 320px;
+}
+
+.trend-line {
+    fill: none;
+    stroke: var(--dorado);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.trend-point {
+    fill: var(--dorado);
+    stroke: var(--blanco);
+    stroke-width: 2;
+}

@@ -1,0 +1,66 @@
+/* Registrar-nuevo-ingreso.css - Se carga después de css/common.css */
+
+.tarjeta-formulario {
+    border: 1px solid var(--borde-suave);
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 850px;
+    background-color: var(--blanco);
+}
+
+.label-obligatorio {
+    color: var(--dorado-oscuro);
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.label-opcional {
+    color: #111;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.input-redondeado {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+}
+
+.input-redondeado:focus {
+    border-color: var(--dorado);
+    box-shadow: 0 0 0 0.2rem rgba(216, 149, 0, 0.22);
+}
+
+.btn-cancelar {
+    background-color: var(--blanco);
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    color: #555;
+    font-weight: 500;
+}
+
+.btn-cancelar:hover {
+    border-color: var(--dorado);
+    color: var(--dorado-oscuro);
+}
+
+.btn-confirmar {
+    background-color: var(--dorado);
+    color: var(--blanco);
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: none;
+}
+
+.btn-confirmar:hover {
+    background-color: var(--dorado-oscuro);
+    color: var(--blanco);
+}

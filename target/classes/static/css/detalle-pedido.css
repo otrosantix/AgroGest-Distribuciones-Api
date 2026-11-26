@@ -1,0 +1,275 @@
+/* detalle-pedido.css - Se carga después de css/common.css */
+
+:root {
+    --texto: #1a1a1a;
+    --gris: #6b6b6b;
+    --borde: #e6e6e6;
+}
+
+.codigo { color: var(--dorado); }
+.icono-dorado { color: var(--dorado); }
+.verde { color: #1b7a3d; }
+
+.badge-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+.estado-pendiente { background: #e9ecef; color: #495057; }
+.estado-transito  { background: #ffe98a; color: #5a4300; }
+.estado-entregado { background: #d1f0dc; color: #17653a; }
+.estado-cancelado { background: #f8d7da; color: #842029; }
+
+.icono-info {
+    background: #fff6dc;
+    color: var(--dorado-oscuro);
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.icono-insumo {
+    background: #f1f1f1;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.insumo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.insumo small,
+.info-item small {
+    display: block;
+    color: var(--gris);
+    font-size: 0.72rem;
+}
+
+.info-item strong {
+    display: block;
+    font-size: 1.05rem;
+}
+
+.total-final {
+    color: var(--dorado-oscuro);
+    font-weight: 700;
+}
+
+.total-final strong {
+    font-size: 1.15rem;
+}
+
+.v1 .titulo-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.v1 .titulo {
+    font-size: 1.7rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.v1 .botones-titulo {
+    display: flex;
+    gap: 8px;
+}
+
+.v1 .btn-claro {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    color: var(--texto);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.v1 .btn-claro:hover {
+    border-color: var(--dorado);
+    color: var(--dorado-oscuro);
+}
+
+.v1 .btn-dorado {
+    background: var(--dorado);
+    border: 1px solid var(--dorado);
+    color: var(--blanco);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.v1 .btn-dorado:hover {
+    background: var(--dorado-oscuro);
+    border-color: var(--dorado-oscuro);
+}
+
+.v1 .tarjeta {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.v1 .grid-info {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.v1 .info-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.v1 .dos-columnas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.v1 .subtitulo {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.v1 .datos-proveedor {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.85rem;
+    color: #444;
+}
+
+.v1 .datos-proveedor li {
+    margin-bottom: 8px;
+}
+
+.v1 .datos-proveedor i {
+    width: 20px;
+    color: var(--gris);
+}
+
+.v1 .caja-estado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.v1 .caja-estado label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gris);
+    align-self: flex-start;
+}
+
+.v1 .caja-estado select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+
+.v1 .tabla-insumos {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.v1 .tabla-insumos th {
+    text-align: left;
+    font-weight: 600;
+    color: #4b5563;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.v1 .tabla-insumos td {
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.v1 .tabla-insumos .num {
+    text-align: right;
+}
+
+.v1 .resumen {
+    width: 100%;
+    max-width: 360px;
+    margin-left: auto;
+    padding-top: 14px;
+    font-size: 0.85rem;
+}
+
+.v1 .resumen p {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 8px;
+}
+
+.v1 .resumen span:first-child {
+    color: var(--gris);
+}
+
+.v1 .resumen .total-final {
+    border-top: 1px solid var(--borde);
+    padding-top: 12px;
+    margin-top: 12px;
+}
+
+.v1 .resumen .total-final span:first-child {
+    color: var(--dorado-oscuro);
+}
+
+@media print {
+    .navbar-agrogest,
+    .botones-titulo,
+    .caja-estado,
+    .migas,
+    .footer-agrogest {
+        display: none !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .v1 .grid-info {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .v1 .grid-info,
+    .v1 .dos-columnas {
+        grid-template-columns: 1fr;
+    }
+}

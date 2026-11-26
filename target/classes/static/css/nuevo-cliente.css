@@ -1,0 +1,157 @@
+/* nuevo-cliente.css - Se carga después de css/common.css */
+
+.titulo-pagina {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 0.25rem;
+}
+
+.btn-cancelar {
+    background-color: var(--blanco);
+    color: #374151;
+    border: 1px solid var(--borde-suave);
+    font-weight: 500;
+}
+
+.btn-cancelar:hover {
+    border-color: var(--dorado);
+    color: var(--dorado-oscuro);
+}
+
+.tarjeta {
+    background-color: var(--blanco);
+    border: 1px solid var(--borde-suave);
+    border-radius: 14px;
+}
+
+.titulo-seccion {
+    display: flex;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+}
+
+.titulo-seccion i {
+    color: var(--dorado);
+}
+
+.etiqueta-campo {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.3rem;
+}
+
+.obligatorio {
+    color: var(--agro-rojo);
+}
+
+.opcional {
+    color: #6b7280;
+}
+
+.campo-agro {
+    border: 1px solid var(--dorado);
+    border-radius: 6px;
+    background-color: var(--blanco);
+    color: var(--agro-texto);
+    font-size: 0.85rem;
+    padding: 0.55rem 0.75rem;
+}
+
+.campo-agro::placeholder {
+    color: #b59245;
+    opacity: 1;
+}
+
+.campo-agro:focus {
+    border-color: var(--dorado-oscuro);
+    box-shadow: 0 0 0 0.2rem rgba(216, 149, 0, 0.2);
+}
+
+.form-select.campo-agro {
+    color: #374151;
+}
+
+textarea.campo-agro {
+    resize: vertical;
+}
+
+/* Resumen del cliente */
+.avatar-resumen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: #f3f3f6;
+    color: var(--dorado);
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+.nombre-resumen {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.etiqueta-nuevo {
+    margin: 0.15rem 0 0;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--dorado-oscuro);
+}
+
+.datos-resumen li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.78rem;
+    color: #374151;
+}
+
+.datos-resumen li:last-child {
+    border-bottom: 0;
+}
+
+.datos-resumen i {
+    color: #4b5563;
+}
+
+.dato-vacio {
+    color: var(--agro-rojo);
+    font-weight: 600;
+}
+
+.dato-lleno {
+    color: #111827;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+}
+
+.aviso-resumen {
+    background-color: #fdf0c8;
+    color: #8a5a00;
+    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.aviso-resumen i {
+    color: var(--dorado-oscuro);
+    margin-top: 1px;
+}

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Control de Pedidos - AgroGest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/control-pedidos.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-agrogest">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html">
+                <img src="img/Logo.jpg" alt="Logo AgroGest" width="45" height="45">
+                <span class="titulo-logo">
+                    <span class="titulo-logo-nombre">AgroGest</span>
+                    <span class="titulo-logo-sub">Distribuciones</span>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                    aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav mx-auto gap-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="productos.html">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="Inventario-admin.html">Inventario</a></li>
+                    <li class="nav-item"><a class="nav-link" href="ventas.html">Ventas</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="control-pedidos.html" aria-current="page">Pedidos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reportes.html">Reportes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
+                </ul>
+
+                <!-- Menú desplegable de sesión -->
+                <div class="dropdown">
+                    <button class="btn btn-sesion dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        Administrador
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-agrogest">
+                        <li><h6 class="dropdown-header">Administrador</h6></li>
+                        <li><a class="dropdown-item" href="perfil.html">
+                            <i class="bi bi-person-circle me-2"></i>Mi perfil</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container page-main flex-grow-1">
+
+        <nav class="migas" aria-label="Ruta de navegación">
+            <a href="dashboard.html">Inicio</a> / <span>Control de pedidos</span>
+        </nav>
+
+        <div class="tarjeta-busqueda">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1>Control de <span class="texto-dorado">Pedidos a proveedores</span></h1>
+                    <p class="texto-peq mb-0">Administra la solicitud y recepción de insumos para tu negocio agrícola.</p>
+                </div>
+
+                <form class="d-flex flex-wrap align-items-center gap-2">
+                    <input class="barra-busqueda" type="search" id="campo-busqueda" name="q" placeholder="Buscar pedido o proveedor..." aria-label="Buscar pedido o proveedor">
+                    <a href="nuevo-proveedor.html" class="btn btn-outline-agro">
+                        <i class="bi bi-building-add me-1"></i> Nuevo proveedor
+                    </a>
+                    <button type="button" class="btn-nuevos-insumos" data-bs-toggle="modal" data-bs-target="#modalNuevoPedido">
+                        + Nuevo pedido
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tarjetas de resumen -->
+        <div class="contenedor-tarjetas">
+            <div class="tarjetas-datos">
+                <div class="logos"><i class="bi bi-clock-history"></i></div>
+                <div class="textos-tarjeta">
+                    <p class="estado">Pedidos cotizados</p>
+                    <p class="numeros" id="statPendientes">1</p>
+                    <small class="sub-estado">Esperando confirmación</small>
+                </div>
+            </div>
+
+            <div class="tarjetas-datos">
+                <div class="logos"><i class="bi bi-truck"></i></div>
+                <div class="textos-tarjeta">
+                    <p class="estado">En tránsito</p>
+                    <p class="numeros" id="statTransito">1</p>
+                    <small class="sub-estado">Llegan esta semana</small>
+                </div>
+            </div>
+
+            <div class="tarjetas-datos">
+                <div class="logos"><i class="bi bi-box-seam"></i></div>
+                <div class="textos-tarjeta">
+                    <p class="estado">Recibidos</p>
+                    <p class="numeros" id="statRecibidos">1</p>
+                    <small class="sub-estado">Insumos en bodega</small>
+                </div>
+            </div>
+
+            <div class="tarjetas-datos">
+                <div class="logos"><i class="bi bi-file-earmark-text"></i></div>
+                <div class="textos-tarjeta">
+                    <p class="estado">Total pedidos</p>
+                    <p class="numeros" id="statTotal">4</p>
+                    <small class="sub-estado">Historial completo</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filtros" role="group" aria-label="Filtrar pedidos por estado">
+            <button type="button" class="chip-filtro active" data-filtro="todos">Todos</button>
+            <button type="button" class="chip-filtro" data-filtro="cotizado">Cotizado</button>
+            <button type="button" class="chip-filtro" data-filtro="en-transito">En tránsito</button>
+            <button type="button" class="chip-filtro" data-filtro="recibido">Recibido</button>
+            <button type="button" class="chip-filtro" data-filtro="cancelado">Cancelado</button>
+        </div>
+
+        <!-- Tabla de pedidos -->
+        <div class="tabla-envoltorio">
+            <table class="tabla-pedidos" id="tabla-pedidos">
+                <thead>
+                    <tr>
+                        <th>N.º Pedido</th>
+                        <th>Proveedor</th>
+                        <th>Fecha Solicitud</th>
+                        <th>Insumos</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th class="col-acciones">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-id="PED-0052" data-estado="cotizado">
+                        <td class="num-pedido">#PED-0052</td>
+                        <td>
+                            <span class="dato-fuerte">AgroPro S.A.S.</span>
+                            <span class="dato-suave">NIT: 901.234.567-8</span>
+                        </td>
+                        <td>
+                            <span class="dato-fuerte">15 Ago 2026</span>
+                            <span class="dato-suave">10:20 AM</span>
+                        </td>
+                        <td>
+                            <span class="dato-fuerte">2 insumos</span>
+                            <a href="detalle-pedido.html?id=PED-0052" class="ver-detalle">Ver detalle</a>
+                        </td>
+                        <td class="total">$2.450.000 COP</td>
+                        <td><span class="estado-pedido cotizado"><i class="fa-regular fa-file"></i> Cotizado</span></td>
+                        <td class="col-acciones"><a href="detalle-pedido.html?id=PED-0052" class="btn-ver"><i class="fa-regular fa-eye"></i> Ver</a></td>
+                    </tr>
+                    <tr data-id="PED-0051" data-estado="en-transito">
+                        <td class="num-pedido">#PED-0051</td>
+                        <td>
+                            <span class="dato-fuerte">Semillas del Campo</span>
+                            <span class="dato-suave">NIT: 800.123.456-3</span>
+                        </td>
+                        <td>
+                            <span class="dato-fuerte">12 Ago 2026</span>
+                            <span class="dato-suave">04:15 PM</span>
+                        </td>
+                        <td>
+                            <span class="dato-fuerte">2 insumos</span>
+                            <a href="detalle-pedido.html?id=PED-0051" class="ver-detalle">Ver detalle</a>
+                        </td>
+                        <td class="total">$850.000 COP</td>
+                        <td><span class="estado-pedido en-transito"><i class="fa-solid fa-truck"></i> En tránsito</span></td>
+                        <td class="col-acciones"><a href="detalle-pedido.html?id=PED-0051" class="btn-ver"><i class="fa-regular fa-eye"></i> Ver</a></td>
+                    </tr>
+                    <tr data-id="PED-0049" data-estado="recibido">
+                        <td class="num-pedido">#PED-0049</td>
+                        <td>
+                            <span class="dato-fuerte">Fertilizantes Nacionales</span>
+                            <span class="dato-suave">NIT: 903.987.654-3</span>
+                        </td>
+                        <td>
+                            <span class="dato-fuerte">08 Ago 2026</span>
+                            <span class="dato-suave">09:00 AM</span>
+                        </td>
+                        <td>
+                            <span class="dato-fuerte">2 insumos</span>
+                            <a href="detalle-pedido.html?id=PED-0049" class="ver-detalle">Ver detalle</a>
+                        </td>
+                        <td class="total">$3.150.000 COP</td>
+                        <td><span class="estado-pedido recibido"><i class="fa-solid fa-check"></i> Recibido</span></td>
+                        <td class="col-acciones"><a href="detalle-pedido.html?id=PED-0049" class="btn-ver"><i class="fa-regular fa-eye"></i> Ver</a></td>
+                    </tr>
+                    <tr data-id="PED-0047" data-estado="cancelado">
+                        <td class="num-pedido">#PED-0047</td>
+                        <td>
+                            <span class="dato-fuerte">AgroPro S.A.S.</span>
+                            <span class="dato-suave">NIT: 901.234.567-8</span>
+                        </td>
+                        <td>
+                            <span class="dato-fuerte">28 Jul 2026</span>
+                            <span class="dato-suave">11:30 AM</span>
+                        </td>
+                        <td>
+                            <span class="dato-fuerte">2 insumos</span>
+                            <a href="detalle-pedido.html?id=PED-0047" class="ver-detalle">Ver detalle</a>
+                        </td>
+                        <td class="total">$1.270.000 COP</td>
+                        <td><span class="estado-pedido cancelado"><i class="fa-regular fa-circle-xmark"></i> Cancelado</span></td>
+                        <td class="col-acciones"><a href="detalle-pedido.html?id=PED-0047" class="btn-ver"><i class="fa-regular fa-eye"></i> Ver</a></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p id="sin-resultados" class="sin-resultados" hidden>No se encontraron pedidos con esa búsqueda.</p>
+        </div>
+
+        <!-- Modal Nuevo Pedido -->
+        <div class="modal fade" id="modalNuevoPedido" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Solicitar <span class="texto-dorado">Nuevo Pedido</span></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <form id="formNuevoPedido" novalidate>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="pedidoProveedor" class="form-label fw-semibold small">Proveedor *</label>
+                                <select id="pedidoProveedor" class="form-select" required>
+                                    <option value="" selected disabled>Selecciona un proveedor</option>
+                                    <option value="AgroPro S.A.S.|901.234.567-8">AgroPro S.A.S.</option>
+                                    <option value="Semillas del Campo|800.123.456-3">Semillas del Campo</option>
+                                    <option value="Fertilizantes Nacionales|903.987.654-3">Fertilizantes Nacionales</option>
+                                </select>
+                                <div class="invalid-feedback">Selecciona un proveedor.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="pedidoInsumo" class="form-label fw-semibold small">Insumo solicitado *</label>
+                                <input type="text" id="pedidoInsumo" class="form-control" placeholder="Ej: Fertilizante NPK 50 Kg" required>
+                                <div class="invalid-feedback">Ingresa el insumo solicitado.</div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label for="pedidoCantidad" class="form-label fw-semibold small">Cantidad *</label>
+                                    <input type="number" min="1" id="pedidoCantidad" class="form-control" value="10" required>
+                                    <div class="invalid-feedback">Cantidad inválida.</div>
+                                </div>
+                                <div class="col-6">
+                                    <label for="pedidoPrecio" class="form-label fw-semibold small">Precio unitario (COP) *</label>
+                                    <input type="number" min="100" id="pedidoPrecio" class="form-control" value="35000" required>
+                                    <div class="invalid-feedback">Precio inválido.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-agro">Registrar pedido</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="footer-agrogest text-center">
+        <p>Desarrollado como proyecto de formación del SENA - Servicio Nacional de Aprendizaje, programa Tecnólogo en Análisis y Desarrollo de Software (ADSO).</p>
+        <p>&copy; 2026 AgroGest Distribuciones. Todos los derechos reservados.</p>
+        <p>Proyecto desarrollado con fines académicos.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/control-pedidos.js"></script>
+</body>
+</html>

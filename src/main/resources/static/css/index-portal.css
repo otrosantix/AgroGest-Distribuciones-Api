@@ -1,0 +1,142 @@
+/* index-portal.css - Estilos específicos de la página de inicio (index.html)
+   Se carga después de css/common.css */
+
+body.index-page {
+    background-color: var(--blanco);
+}
+
+/* ---------- Sección principal ---------- */
+.hero {
+    padding-top: 70px;
+    padding-bottom: 50px;
+}
+
+.hero-etiqueta {
+    margin: 0 0 8px 0;
+    color: var(--dorado);
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.hero-titulo {
+    margin: 0 0 20px 0;
+    color: var(--dorado);
+    font-size: 35px;
+    font-weight: bold;
+    letter-spacing: -1px;
+}
+
+.hero-titulo strong {
+    color: #131b2b;
+}
+
+/* Título del administrador: oscuro con palabras doradas */
+.hero-titulo-admin {
+    color: #131b2b;
+    font-size: 34px;
+    line-height: 1.2;
+}
+
+.hero-texto {
+    max-width: 470px;
+    margin: 0;
+    color: var(--gris-texto);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.hero-imagen {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 280px;
+}
+
+.hero-imagen img {
+    position: relative;
+    z-index: 1;
+    max-height: 500px;
+    object-fit: contain;
+}
+
+/* Círculo gris decorativo detrás de la imagen */
+.hero-imagen::before {
+    content: "";
+    position: absolute;
+    left: 5%;
+    top: 50%;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background-color: var(--gris-claro);
+    transform: translateY(-50%);
+    z-index: 0;
+}
+
+/* ---------- Accesos ---------- */
+.accesos {
+    background-color: var(--gris-fondo);
+    border-top: 1px solid #f3f3f3;
+    padding: 35px 0;
+}
+
+.acceso-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.3s;
+}
+
+.acceso-link:hover {
+    transform: translateY(-4px);
+}
+
+.acceso-icono {
+    width: 43px;
+    height: 43px;
+    margin: 0 auto 10px auto;
+    background-color: var(--dorado);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--negro);
+    font-size: 19px;
+}
+
+.acceso-titulo {
+    margin: 0;
+    color: #1d2430;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.acceso-titulo-admin {
+    font-size: 12px;
+}
+
+.acceso-desc {
+    margin: 6px auto 0 auto;
+    max-width: 170px;
+    color: var(--gris-texto);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+/* ---------- Ajustes para celular ---------- */
+@media (max-width: 991.98px) {
+    .hero {
+        padding-top: 45px;
+        text-align: center;
+    }
+
+    .hero-texto {
+        margin: 0 auto;
+    }
+
+    .hero-titulo {
+        font-size: 29px;
+    }
+}

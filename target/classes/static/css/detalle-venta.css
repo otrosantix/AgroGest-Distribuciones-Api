@@ -1,0 +1,288 @@
+/* detalle-venta.css - Se carga después de css/common.css */
+
+:root {
+    --agro-linea: #ecd9a0;
+}
+
+.titulo-pagina {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #111827;
+}
+
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.etiqueta i {
+    font-size: 0.45rem;
+}
+
+.etiqueta-verde {
+    background-color: #d8f5e3;
+    color: #17753f;
+}
+
+.etiqueta-amarillo {
+    background-color: #fdf0c8;
+    color: #8a5a00;
+}
+
+.tarjeta-borde {
+    background-color: var(--blanco);
+    border: 1px solid var(--dorado);
+    border-radius: 12px;
+}
+
+.icono-dato {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background-color: #fdf0b8;
+    color: var(--dorado-oscuro);
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icono-dato-verde {
+    background-color: #d8f5e3;
+    color: #17753f;
+}
+
+.dato-etiqueta,
+.dato-valor,
+.dato-nota {
+    margin: 0;
+}
+
+.dato-etiqueta {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #6b7280;
+}
+
+.dato-valor {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.dato-nota {
+    font-size: 0.72rem;
+    color: #9ca3af;
+}
+
+.avatar-cliente {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #fdf0b8;
+    color: var(--dorado-oscuro);
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cliente-nombre {
+    margin: 0 0 0.15rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.cliente-datos {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #4b5563;
+}
+
+.valor-gold {
+    color: var(--dorado-oscuro);
+}
+
+.separador {
+    margin: 0 0.5rem;
+    color: #9ca3af;
+}
+
+.resumen-etiqueta {
+    margin: 0;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #4b5563;
+}
+
+.total-cancelado {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--dorado-oscuro);
+}
+
+.pendiente-valor {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--agro-verde);
+}
+
+.divisor-vertical {
+    width: 1px;
+    align-self: stretch;
+    background-color: var(--borde-suave);
+}
+
+.tarjeta-tabla {
+    overflow: hidden;
+}
+
+.tabla-cabecera {
+    background-color: #f8f9fb;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--borde-suave);
+}
+
+.titulo-tabla {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.titulo-tabla i {
+    color: var(--dorado);
+}
+
+.nota-iva {
+    font-size: 0.72rem;
+    font-style: italic;
+    color: var(--agro-rojo);
+}
+
+.tabla-detalle {
+    min-width: 560px;
+    font-size: 0.85rem;
+}
+
+.tabla-detalle thead th {
+    padding: 0.9rem 1.25rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #4b5563;
+    border-bottom: 1px solid var(--agro-linea);
+    white-space: nowrap;
+}
+
+.tabla-detalle tbody td {
+    padding: 0.9rem 1.25rem;
+    border-color: var(--agro-linea);
+}
+
+.icono-producto {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background-color: #f1f3f5;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nombre-producto {
+    font-weight: 600;
+}
+
+.codigo-producto {
+    font-size: 0.7rem;
+    color: #9ca3af;
+}
+
+.pie-detalle {
+    padding: 1.5rem 1.25rem;
+    margin: 0;
+}
+
+.nota-legal {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.6;
+    color: var(--agro-rojo);
+}
+
+.totales dt,
+.totales dd {
+    margin: 0;
+}
+
+.linea-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.25rem 0;
+    font-size: 0.82rem;
+}
+
+.linea-total dt {
+    font-weight: 400;
+    color: var(--dorado-oscuro);
+}
+
+.valor-verde {
+    font-weight: 700;
+    color: var(--agro-verde);
+}
+
+.valor-gris {
+    color: #9ca3af;
+}
+
+.linea-final {
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #d1d5db;
+}
+
+.linea-final dt {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.linea-final dd {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--dorado-oscuro);
+}
+
+@media print {
+    .navbar-agrogest,
+    .footer-agrogest,
+    .acciones-pagina,
+    .breadcrumb-agro {
+        display: none !important;
+    }
+
+    body {
+        background-color: var(--blanco);
+    }
+}

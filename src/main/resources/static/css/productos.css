@@ -1,0 +1,105 @@
+/* productos.css - Estilos específicos de productos.html (se carga después de css/common.css) */
+
+.form-card {
+    border: 1px solid var(--borde-suave);
+    border-radius: 12px;
+    background-color: var(--blanco);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+}
+
+.upload-box {
+    border: 2px dashed #dee2e6;
+    border-radius: 12px;
+    background-color: #fafbfc;
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    transition: border-color 0.25s ease;
+}
+
+.upload-box:hover {
+    border-color: var(--dorado);
+}
+
+.upload-preview {
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 8px;
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+/* Tarjetas de productos */
+.product-card {
+    border: 1px solid var(--borde-suave);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    transition: transform 0.2s ease;
+    background-color: var(--blanco);
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+}
+
+.product-img-top {
+    background-color: #f4f6f8;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: var(--dorado);
+    font-size: 2.8rem;
+}
+
+.settings-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: var(--dorado);
+    font-size: 1.1rem;
+    background: var(--blanco);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.settings-icon:hover {
+    background-color: var(--dorado);
+    color: var(--blanco);
+}
+
+.category-badge {
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    color: #997404;
+}
+
+.btn-categoria {
+    background-color: var(--blanco);
+    color: #4b5563;
+    border: 1px solid #d9dde3;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.btn-categoria:hover,
+.btn-categoria.active {
+    background-color: var(--dorado);
+    color: var(--blanco);
+    border-color: var(--dorado);
+}

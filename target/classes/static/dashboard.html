@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inicio Administrador - AgroGest</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/index-portal.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100 index-page">
+
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-agrogest">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html">
+                <img src="img/Logo.jpg" alt="Logo AgroGest" width="45" height="45">
+                <span class="titulo-logo">
+                    <span class="titulo-logo-nombre">AgroGest</span>
+                    <span class="titulo-logo-sub">Distribuciones</span>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                    aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav mx-auto gap-lg-3">
+                    <li class="nav-item"><a class="nav-link active" href="dashboard.html" aria-current="page">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="productos.html">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="Inventario-admin.html">Inventario</a></li>
+                    <li class="nav-item"><a class="nav-link" href="ventas.html">Ventas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="control-pedidos.html">Pedidos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reportes.html">Reportes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
+                </ul>
+
+                <!-- Menú desplegable de sesión -->
+                <div class="dropdown">
+                    <button class="btn btn-sesion dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        Administrador
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-agrogest">
+                        <li><h6 class="dropdown-header">Administrador</h6></li>
+                        <li><a class="dropdown-item" href="perfil.html">
+                            <i class="bi bi-person-circle me-2"></i>Mi perfil</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow-1">
+
+        <!-- Sección principal -->
+        <section class="hero container">
+            <div class="row align-items-center gy-4">
+                <div class="col-12 col-lg-6">
+                    <p class="hero-etiqueta">SISTEMA DE GESTIÓN AGRÍCOLA AGROGEST</p>
+                    <h1 class="hero-titulo hero-titulo-admin">
+                        Gestiona tu negocio agrícola de forma
+                        <span class="texto-dorado">simple, eficiente</span> y segura
+                    </h1>
+                    <p class="hero-texto">
+                        AgroGest es el portal integral que te permite administrar tu inventario, ventas,
+                        pedidos y mucho más desde un solo lugar.
+                    </p>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="hero-imagen">
+                        <img src="img/Imagen central dorado.png"
+                             alt="Ilustración AgroGest" class="img-fluid">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Accesos rápidos del administrador -->
+        <section class="accesos">
+            <div class="container">
+                <div class="row justify-content-center text-center gy-4">
+
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="Inventario-admin.html" class="acceso-link">
+                            <div class="acceso-icono"><i class="bi bi-box-seam"></i></div>
+                            <p class="acceso-titulo acceso-titulo-admin">Inventario</p>
+                            <p class="acceso-desc">Controla tus productos en tiempo real.</p>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="ventas.html" class="acceso-link">
+                            <div class="acceso-icono"><i class="bi bi-cart3"></i></div>
+                            <p class="acceso-titulo acceso-titulo-admin">Ventas</p>
+                            <p class="acceso-desc">Gestiona tus ventas y facturación fácilmente.</p>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="control-pedidos.html" class="acceso-link">
+                            <div class="acceso-icono"><i class="bi bi-file-earmark-text"></i></div>
+                            <p class="acceso-titulo acceso-titulo-admin">Pedidos</p>
+                            <p class="acceso-desc">Administra pedidos y entregas.</p>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="reportes.html" class="acceso-link">
+                            <div class="acceso-icono"><i class="bi bi-bar-chart"></i></div>
+                            <p class="acceso-titulo acceso-titulo-admin">Reportes</p>
+                            <p class="acceso-desc">Analiza tu negocio con reportes inteligentes.</p>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg">
+                        <a href="nuevo-cliente.html" class="acceso-link">
+                            <div class="acceso-icono"><i class="bi bi-people"></i></div>
+                            <p class="acceso-titulo acceso-titulo-admin">Clientes</p>
+                            <p class="acceso-desc">Gestiona tu base de clientes y contactos.</p>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="footer-agrogest text-center">
+        <p>Desarrollado como proyecto de formación del SENA - Servicio Nacional de Aprendizaje, programa Tecnólogo en Análisis y Desarrollo de Software (ADSO).</p>
+        <p>&copy; 2026 AgroGest Distribuciones. Todos los derechos reservados.</p>
+        <p>Proyecto desarrollado con fines académicos.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+</body>
+</html>

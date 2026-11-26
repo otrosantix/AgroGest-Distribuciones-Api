@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroGest - Nueva Venta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/nueva-venta.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-agrogest">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html">
+                <img src="img/Logo.jpg" alt="Logo AgroGest" width="45" height="45">
+                <span class="titulo-logo">
+                    <span class="titulo-logo-nombre">AgroGest</span>
+                    <span class="titulo-logo-sub">Distribuciones</span>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                    aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav mx-auto gap-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="productos.html">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="Inventario-admin.html">Inventario</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="ventas.html" aria-current="page">Ventas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="control-pedidos.html">Pedidos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reportes.html">Reportes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
+                </ul>
+
+                <!-- Menú desplegable de sesión -->
+                <div class="dropdown">
+                    <button class="btn btn-sesion dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        Administrador
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-agrogest">
+                        <li><h6 class="dropdown-header">Administrador</h6></li>
+                        <li><a class="dropdown-item" href="perfil.html">
+                            <i class="bi bi-person-circle me-2"></i>Mi perfil</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container page-main flex-grow-1">
+
+        <!-- Ruta de navegación -->
+        <nav class="migas" aria-label="Ruta de navegación">
+            <a href="dashboard.html">Inicio</a> /
+            <a href="ventas.html">Ventas</a> /
+            <span>Nueva venta</span>
+        </nav>
+
+        <!-- Título y botones principales -->
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <h1 class="titulo-pagina">Nueva <span class="text-agro">Venta</span></h1>
+                <p class="text-muted small mb-0">Selecciona los productos y genera la factura de la transacción.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="ventas.html" class="btn btn-cancelar">Cancelar</a>
+                <button type="button" id="btnGuardarVentaTop" class="btn btn-agro d-flex align-items-center">
+                    <i class="bi bi-floppy me-2"></i> Guardar venta
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- COLUMNA IZQUIERDA: cliente y productos -->
+            <div class="col-lg-8">
+
+                <!-- 1. Cliente -->
+                <section class="tarjeta p-4 mb-4" aria-labelledby="titulo-cliente">
+                    <h2 class="titulo-seccion" id="titulo-cliente">1. Cliente</h2>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <div class="buscador-cliente flex-grow-1">
+                            <i class="bi bi-search icono-buscador"></i>
+                            <select id="selectCliente" class="form-select select-cliente" aria-label="Buscar cliente por nombre o documento"></select>
+                        </div>
+                        <a href="nuevo-cliente.html" class="btn btn-outline-agro d-flex align-items-center">
+                            <i class="bi bi-plus-lg me-2"></i> Nuevo cliente
+                        </a>
+                    </div>
+
+                    <!-- Cliente seleccionado -->
+                    <div id="clienteElegido" class="cliente-elegido d-flex flex-wrap align-items-center gap-3">
+                        <span class="avatar-cliente"><i class="bi bi-person"></i></span>
+                        <div>
+                            <span id="clienteNombre" class="fw-bold d-block">Carlos Rodríguez</span>
+                            <span id="clienteDoc" class="dato-gold">CC 1.234.567.890</span>
+                        </div>
+                        <div class="contacto-cliente">
+                            <span id="clienteTel" class="d-block"><i class="bi bi-telephone me-1"></i> 300 123 4567</span>
+                            <span id="clienteCorreo" class="d-block"><i class="bi bi-envelope me-1"></i> carlos.rodriguez@gmail.com</span>
+                        </div>
+                        <button type="button" id="btnQuitarCliente" class="btn-quitar ms-auto" aria-label="Quitar cliente">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2. Productos -->
+                <section class="tarjeta p-4" aria-labelledby="titulo-productos">
+                    <h2 class="titulo-seccion" id="titulo-productos">2. Productos</h2>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <div class="input-group buscador-producto flex-grow-1">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" id="buscarProductoVenta" class="form-control"
+                                   placeholder="Buscar producto por nombre o código..."
+                                   aria-label="Buscar producto por nombre o código">
+                        </div>
+                        <select id="categoriaProductoVenta" class="form-select select-categoria" aria-label="Seleccionar categoría">
+                            <option selected>Seleccionar categoría</option>
+                            <option value="Semillas">Semillas</option>
+                            <option value="Fertilizantes">Fertilizantes</option>
+                            <option value="Herramientas">Herramientas</option>
+                        </select>
+                        <button type="button" id="btnAgregarProducto" class="btn btn-agro d-flex align-items-center">
+                            <i class="bi bi-plus-lg me-2"></i> Agregar producto
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table tabla-productos align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Producto</th>
+                                    <th scope="col">Precio unitario</th>
+                                    <th scope="col">Cantidad</th>
+                                    <th scope="col">Subtotal</th>
+                                    <th scope="col" class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaProductosVenta">
+                                <tr data-codigo="PRO-0101" data-precio="45000" data-max="120">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="icono-producto"><i class="bi bi-bag"></i></span>
+                                            <div>
+                                                <span class="nombre-producto d-block">Semilla de Maíz Híbrido</span>
+                                                <span class="detalle-producto">Código: PRO-0101</span>
+                                                <span class="disponibles ms-1">Disponibles: 120 kg</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold d-block">$45.000</span>
+                                        <span class="por-unidad">por Kg</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="stepper">
+                                                <button type="button" class="stepper-btn btn-restar-prod" aria-label="Disminuir cantidad"><i class="bi bi-dash"></i></button>
+                                                <span class="stepper-valor">2</span>
+                                                <button type="button" class="stepper-btn btn-sumar-prod" aria-label="Aumentar cantidad"><i class="bi bi-plus"></i></button>
+                                            </div>
+                                            <span class="unidad">kg</span>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold celda-subtotal">$90.000</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn-eliminar" aria-label="Eliminar Semilla de Maíz Híbrido">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-codigo="PRO-0103" data-precio="32500" data-max="25">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="icono-producto"><i class="bi bi-droplet"></i></span>
+                                            <div>
+                                                <span class="nombre-producto d-block">Fertilizante Líquido</span>
+                                                <span class="detalle-producto">Código: PRO-0103</span>
+                                                <span class="disponibles ms-1">Disponibles: 25 L</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold d-block">$32.500</span>
+                                        <span class="por-unidad">por L</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="stepper">
+                                                <button type="button" class="stepper-btn btn-restar-prod" aria-label="Disminuir cantidad"><i class="bi bi-dash"></i></button>
+                                                <span class="stepper-valor">1</span>
+                                                <button type="button" class="stepper-btn btn-sumar-prod" aria-label="Aumentar cantidad"><i class="bi bi-plus"></i></button>
+                                            </div>
+                                            <span class="unidad">L</span>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold celda-subtotal">$32.500</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn-eliminar" aria-label="Eliminar Fertilizante Líquido">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-codigo="PRO-0202" data-precio="120000" data-max="5">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="icono-producto"><i class="bi bi-box-seam"></i></span>
+                                            <div>
+                                                <span class="nombre-producto d-block">Pulverizadora Manual</span>
+                                                <span class="detalle-producto">Código: PRO-0202</span>
+                                                <span class="disponibles ms-1">Disponibles: 5 Unidades</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold d-block">$120.000</span>
+                                        <span class="por-unidad">por Unidad</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="stepper">
+                                                <button type="button" class="stepper-btn btn-restar-prod" aria-label="Disminuir cantidad"><i class="bi bi-dash"></i></button>
+                                                <span class="stepper-valor">1</span>
+                                                <button type="button" class="stepper-btn btn-sumar-prod" aria-label="Aumentar cantidad"><i class="bi bi-plus"></i></button>
+                                            </div>
+                                            <span class="unidad">Unidad</span>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold celda-subtotal">$120.000</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn-eliminar" aria-label="Eliminar Pulverizadora Manual">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p id="totalProductosTexto" class="total-productos mt-3 mb-0">Total de productos: 3</p>
+                </section>
+
+                <!-- Aviso sobre el inventario -->
+                <p class="aviso-stock mt-4 mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Al confirmar la venta, el stock de los productos se descontará automáticamente del inventario.
+                </p>
+            </div>
+
+            <!-- COLUMNA DERECHA: resumen de la venta -->
+            <div class="col-lg-4">
+                <aside class="tarjeta p-4" aria-labelledby="titulo-resumen">
+                    <h2 class="titulo-seccion" id="titulo-resumen">
+                        <i class="bi bi-cart3 text-agro me-2"></i> Resumen de la venta
+                    </h2>
+
+                    <div class="linea-resumen">
+                        <span class="texto-suave">Subtotal</span>
+                        <span id="resumenSubtotal" class="fw-bold">$242.500 COP</span>
+                    </div>
+                    <div class="linea-resumen">
+                        <label for="descuento" class="texto-suave mb-0">Descuento (%)</label>
+                        <input type="number" min="0" max="100" id="descuento" class="form-control campo-descuento" placeholder="0">
+                    </div>
+                    <div class="linea-resumen">
+                        <span class="texto-suave">Total descuento</span>
+                        <span id="resumenDescuento" class="descuento-valor">-$0 COP</span>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <fieldset class="mb-3">
+                        <legend class="etiqueta-campo">Método de pago</legend>
+                        <div class="metodos-pago">
+                            <input type="radio" class="btn-check" name="metodo-pago" id="pago-efectivo" checked>
+                            <label class="metodo metodo-efectivo" for="pago-efectivo">
+                                <i class="bi bi-cash-stack"></i>
+                                <span>Efectivo</span>
+                            </label>
+
+                            <input type="radio" class="btn-check" name="metodo-pago" id="pago-nequi">
+                            <label class="metodo metodo-nequi" for="pago-nequi">
+                                <i class="bi bi-phone"></i>
+                                <span>Nequi</span>
+                            </label>
+
+                            <input type="radio" class="btn-check" name="metodo-pago" id="pago-transferencia">
+                            <label class="metodo metodo-transferencia" for="pago-transferencia">
+                                <i class="bi bi-bank"></i>
+                                <span>Transferencia</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="mb-3">
+                        <label for="observaciones" class="etiqueta-campo">
+                            Observaciones <span class="opcional">(opcional)</span>
+                        </label>
+                        <textarea id="observaciones" class="form-control campo-observaciones" rows="3"
+                                  placeholder="Añadir observaciones..."></textarea>
+                    </div>
+
+                    <div class="total-pagar text-center my-4">
+                        <p class="total-etiqueta">Total a pagar</p>
+                        <p id="resumenTotal" class="total-valor">$242.500 COP</p>
+                    </div>
+
+                    <button type="button" id="btnConfirmarVenta" class="btn btn-agro w-100 py-2">
+                        <i class="bi bi-check-lg me-2"></i> Confirmar venta
+                    </button>
+                </aside>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="footer-agrogest text-center">
+        <p>Desarrollado como proyecto de formación del SENA - Servicio Nacional de Aprendizaje, programa Tecnólogo en Análisis y Desarrollo de Software (ADSO).</p>
+        <p>&copy; 2026 AgroGest Distribuciones. Todos los derechos reservados.</p>
+        <p>Proyecto desarrollado con fines académicos.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/nueva-venta.js"></script>
+</body>
+</html>

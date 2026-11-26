@@ -1,0 +1,77 @@
+/* nuevo-proveedor.css - Se carga después de css/common.css */
+
+.contenedor-formulario {
+    max-width: 900px;
+}
+
+.titulo-pagina {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #111827;
+}
+
+.tarjeta-formulario {
+    background-color: var(--blanco);
+    border: 1px solid #eef0f3;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.titulo-seccion {
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.etiqueta-campo {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1f2430;
+}
+
+.obligatorio {
+    color: var(--agro-rojo);
+}
+
+.campo {
+    border: 1px solid #d9dde3;
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.campo::placeholder {
+    color: #9ca3af;
+    opacity: 1;
+}
+
+.campo:focus {
+    border-color: var(--dorado);
+    box-shadow: 0 0 0 0.2rem rgba(216, 149, 0, 0.2);
+}
+
+textarea.campo {
+    resize: vertical;
+}
+
+.acciones-formulario {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eceef1;
+}
+
+.btn-cancelar {
+    background-color: var(--blanco);
+    color: #374151;
+    border: 1px solid #d9dde3;
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+.btn-cancelar:hover {
+    border-color: var(--dorado);
+    color: var(--dorado-oscuro);
+}
