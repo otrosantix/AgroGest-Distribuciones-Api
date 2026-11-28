@@ -233,8 +233,74 @@
         renderReports(filtered);
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
-        const live = buildLiveStats();
+    async function fetchLiveStatsFromApi() {
+        try {
+            const [resRep, resProds] = await Promise.all([
+                fetch("/api/reportes"),
+                fetch("/api/productos")
+            ]);
+            if (resRep.ok && resProds.ok) {
+                const rep = await resRep.json();
+                const prods = await resProds.json();
+                let totalUnits = 0;
+                const catUnits = { FERTILIZANTES: 0, SEMILLAS: 0, HERRAMIENTAS: 0 };
+                if (Array.isArray(prods)) {
+                    prods.forEach(function (p) {
+                        const qty = Number(p.stockActual) || 0;
+                        totalUnits += qty;
+                        const cat = (p.categoria || "SEMILLAS").toUpperCase();
+                        if (catUnits[cat] !== undefined) catUnits[cat] += qty;
+                    });
+                }
+                const safeTotal = totalUnits > 0 ? totalUnits : 1;
+                const pctFert = Math.round((catUnits.FERTILIZANTES / safeTotal) * 100);
+                const pctSem = Math.round((catUnits.SEMILLAS / safeTotal) * 100);
+                const pctHerr = Math.max(0, 100 - pctFert - pctSem);
+
+                return {
+                    kpis: [
+                        {
+                            label: "Ventas de Hoy",
+                            value: window.AgroGest.formatShortCOP(rep.ingresosHoy || 0),
+                            note: (rep.ventasHoy || 0) + ((rep.ventasHoy || 0) === 1 ? " venta hoy" : " ventas hoy"),
+                            up: (rep.ventasHoy || 0) > 0,
+                            icon: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'
+                        },
+                        {
+                            label: "Ingresos Totales",
+                            value: window.AgroGest.formatShortCOP(rep.ingresosTotales || 0),
+                            note: (rep.totalVentas || 0) + " ventas registradas",
+                            up: (rep.totalVentas || 0) > 0,
+                            icon: '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'
+                        },
+                        {
+                            label: "Unidades en inventario",
+                            value: String(totalUnits),
+                            note: (rep.productosBajoStock || 0) + " con bajo stock",
+                            icon: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'
+                        },
+                        {
+                            label: "Pedidos a proveedores",
+                            value: String(rep.totalPedidos || 0),
+                            note: "Clientes registrados: " + (rep.totalClientes || 0),
+                            up: true,
+                            icon: '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>'
+                        }
+                    ],
+                    inventory: [
+                        { name: "Fertilizantes", percent: pctFert, color: "#D98B00" },
+                        { name: "Semillas",      percent: pctSem,  color: "#2F80ED" },
+                        { name: "Herramientas",  percent: pctHerr, color: "#EF4444" }
+                    ],
+                    totalItems: totalUnits
+                };
+            }
+        } catch (_) { /* fallback local */ }
+        return buildLiveStats();
+    }
+
+    document.addEventListener("DOMContentLoaded", async function () {
+        const live = await fetchLiveStatsFromApi();
         renderKpis(live);
         renderBars();
         renderDonut(live);

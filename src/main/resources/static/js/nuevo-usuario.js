@@ -6,7 +6,7 @@
 (function () {
     "use strict";
 
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
         const formulario = document.getElementById("formUsuario");
         const campoClave = document.getElementById("clave");
         const campoCorreo = document.getElementById("correo");
@@ -20,7 +20,34 @@
 
         const parametros = new URLSearchParams(window.location.search);
         const idEditar = parametros.get("id");
-        const usuarioEditar = idEditar !== null ? buscarUsuario(idEditar) : null;
+        let usuarioEditar = null;
+
+        if (idEditar !== null) {
+            try {
+                const res = await fetch("/api/usuarios/" + encodeURIComponent(idEditar));
+                if (res.ok) {
+                    const u = await res.json();
+                    usuarioEditar = {
+                        id: u.idUsuario,
+                        tipoDoc: u.tipoDocumento || "CC",
+                        numDoc: u.numeroDocumento || "",
+                        fechaNac: u.fechaNacimiento || "",
+                        nombres: u.nombres,
+                        apellidos: u.apellidos,
+                        genero: u.genero || "",
+                        celular: u.celular || "",
+                        fijo: u.telefonoFijo || "",
+                        direccion: u.direccion || "",
+                        ciudad: u.ciudad || "",
+                        correo: u.correo,
+                        rol: String(u.rol || "EMPLEADO").toLowerCase()
+                    };
+                }
+            } catch (_) { /* fallback local */ }
+            if (!usuarioEditar) {
+                usuarioEditar = buscarUsuario(idEditar);
+            }
+        }
 
         document.getElementById("fechaNac").max = new Date().toISOString().split("T")[0];
 
@@ -55,7 +82,7 @@
             });
         }
 
-        function correoRepetido(correo) {
+        function correoRepetidoLocal(correo) {
             const lista = obtenerUsuarios();
             return lista.some(function (u) {
                 const esOtroUsuario = !usuarioEditar || String(u.id) !== String(usuarioEditar.id);
@@ -63,18 +90,9 @@
             });
         }
 
-        formulario.addEventListener("submit", function (evento) {
+        formulario.addEventListener("submit", async function (evento) {
             evento.preventDefault();
 
-            if (correoRepetido(campoCorreo.value.trim())) {
-                campoCorreo.setCustomValidity("Repetido");
-                document.getElementById("errorCorreo").textContent = "Ya existe un usuario con este correo.";
-            } else {
-                campoCorreo.setCustomValidity("");
-                document.getElementById("errorCorreo").textContent = "Escribe un correo válido.";
-            }
-
-            // En edición, si ingresa una nueva contraseña debe tener mínimo 8 caracteres
             if (campoClave.value.length > 0 && campoClave.value.length < 8) {
                 campoClave.setCustomValidity("La contraseña debe tener mínimo 8 caracteres.");
             } else {
@@ -94,23 +112,63 @@
                 usuario[nombre] = document.getElementById(nombre).value.trim();
             });
 
-            const lista = obtenerUsuarios();
-            if (usuarioEditar !== null) {
-                usuario.id = usuarioEditar.id;
-                usuario.clave = campoClave.value !== "" ? campoClave.value : (usuarioEditar.clave || "agrogest123");
-                const idx = lista.findIndex(function (u) { return String(u.id) === String(usuario.id); });
-                if (idx >= 0) lista[idx] = usuario;
-            } else {
-                usuario.id = Date.now();
-                usuario.clave = campoClave.value;
-                lista.push(usuario);
+            const apiPayload = {
+                tipoDocumento: usuario.tipoDoc,
+                numeroDocumento: usuario.numDoc,
+                fechaNacimiento: usuario.fechaNac || null,
+                nombres: usuario.nombres,
+                apellidos: usuario.apellidos,
+                genero: usuario.genero,
+                celular: usuario.celular,
+                telefonoFijo: usuario.fijo,
+                direccion: usuario.direccion,
+                ciudad: usuario.ciudad,
+                correo: usuario.correo,
+                rol: (usuario.rol || "EMPLEADO").toUpperCase(),
+                password: campoClave.value || null
+            };
+
+            let savedUser = null;
+            try {
+                const url = usuarioEditar !== null ? "/api/usuarios/" + encodeURIComponent(usuarioEditar.id) : "/api/usuarios";
+                const method = usuarioEditar !== null ? "PUT" : "POST";
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(apiPayload)
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(function () { return {}; });
+                    if (window.AgroGest) {
+                        window.AgroGest.showToast(err.message || "Error al guardar el usuario.", "error");
+                    }
+                    return;
+                }
+                savedUser = await res.json();
+            } catch (_) {
+                if (correoRepetidoLocal(campoCorreo.value.trim())) {
+                    campoCorreo.setCustomValidity("Repetido");
+                    document.getElementById("errorCorreo").textContent = "Ya existe un usuario con este correo.";
+                    formulario.classList.add("was-validated");
+                    return;
+                }
+                const lista = obtenerUsuarios();
+                if (usuarioEditar !== null) {
+                    usuario.id = usuarioEditar.id;
+                    usuario.clave = campoClave.value !== "" ? campoClave.value : (usuarioEditar.clave || "agrogest123");
+                    const idx = lista.findIndex(function (u) { return String(u.id) === String(usuario.id); });
+                    if (idx >= 0) lista[idx] = usuario;
+                } else {
+                    usuario.id = Date.now();
+                    usuario.clave = campoClave.value;
+                    lista.push(usuario);
+                }
+                guardarUsuarios(lista);
             }
 
-            guardarUsuarios(lista);
-
-            // Si se editó el usuario con sesión iniciada, actualiza los datos de sesión
             const activeId = sessionStorage.getItem("agrogest_usuario_id");
-            if (activeId && String(activeId) === String(usuario.id)) {
+            const editedId = savedUser ? savedUser.idUsuario : (usuarioEditar ? usuarioEditar.id : null);
+            if (activeId && editedId && String(activeId) === String(editedId)) {
                 sessionStorage.setItem("agrogest_usuario_activo", usuario.correo);
                 sessionStorage.setItem("agrogest_usuario_nombre", (usuario.nombres + " " + usuario.apellidos).trim());
                 sessionStorage.setItem("agrogest_usuario_rol", nombreRol(usuario.rol));

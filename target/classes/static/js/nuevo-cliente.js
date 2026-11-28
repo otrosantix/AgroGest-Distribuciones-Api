@@ -11,9 +11,12 @@
 
         const tipoDoc = document.getElementById("tipo-documento");
         const numDoc = document.getElementById("numero-documento");
+        const fechaNac = document.getElementById("fecha-nacimiento");
         const nombres = document.getElementById("nombres");
         const apellidos = document.getElementById("apellidos");
+        const genero = document.getElementById("genero");
         const celular = document.getElementById("telefono-celular");
+        const fijo = document.getElementById("telefono-fijo");
         const correo = document.getElementById("correo");
         const direccion = document.getElementById("direccion");
         const ciudad = document.getElementById("ciudad");
@@ -60,7 +63,7 @@
 
         updateSummary();
 
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
             event.preventDefault();
 
             if (!form.checkValidity()) {
@@ -69,17 +72,46 @@
                 return;
             }
 
-            const list = window.AgroGest.getStore("agrogest_clientes", []);
-            list.push({
-                nombre: (nombres.value.trim() + " " + apellidos.value.trim()).trim(),
-                documento: tipoDoc.value + " " + numDoc.value.trim(),
-                telefono: celular.value.trim(),
-                correo: correo.value.trim() || "Sin correo",
+            const apiPayload = {
+                tipoDocumento: tipoDoc ? tipoDoc.value : "CC",
+                numeroDocumento: numDoc.value.trim(),
+                nombres: nombres.value.trim(),
+                apellidos: apellidos.value.trim(),
+                genero: genero ? genero.value : "",
+                celular: celular.value.trim(),
+                telefonoFijo: fijo ? fijo.value.trim() : "",
+                correo: correo && correo.value.trim() ? correo.value.trim() : null,
                 direccion: direccion.value.trim(),
-                ciudad: ciudad.value
-            });
+                ciudad: ciudad.value.trim(),
+                fechaNacimiento: fechaNac && fechaNac.value ? fechaNac.value : null
+            };
 
-            window.AgroGest.setStore("agrogest_clientes", list);
+            try {
+                const res = await fetch("/api/clientes", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(apiPayload)
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(function () { return {}; });
+                    window.AgroGest.showToast(err.message || "Error al guardar el cliente.", "error");
+                    return;
+                }
+                window.AgroGest.showToast("Cliente guardado en la base de datos.", "success");
+            } catch (_) {
+                // Fallback offline
+                const list = window.AgroGest.getStore("agrogest_clientes", []);
+                list.push({
+                    nombre: (apiPayload.nombres + " " + apiPayload.apellidos).trim(),
+                    documento: apiPayload.tipoDocumento + " " + apiPayload.numeroDocumento,
+                    telefono: apiPayload.celular,
+                    correo: apiPayload.correo || "Sin correo",
+                    direccion: apiPayload.direccion,
+                    ciudad: apiPayload.ciudad
+                });
+                window.AgroGest.setStore("agrogest_clientes", list);
+            }
+
             window.location.href = "nueva-venta.html";
         });
     });

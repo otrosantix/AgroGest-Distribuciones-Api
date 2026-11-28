@@ -49,7 +49,7 @@
             });
         });
 
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
             event.preventDefault();
 
             const emailVal = emailInput ? emailInput.value.trim() : "";
@@ -71,13 +71,37 @@
                 return;
             }
 
-            const usuario = typeof autenticarUsuario === "function"
-                ? autenticarUsuario(emailVal, passVal)
-                : null;
+            let usuario = null;
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ correo: emailVal, password: passVal })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    usuario = {
+                        id: data.idUsuario,
+                        correo: data.correo,
+                        nombres: data.nombres,
+                        apellidos: data.apellidos,
+                        rol: data.rol
+                    };
+                } else if (res.status === 401) {
+                    usuario = null;
+                } else {
+                    throw new Error("HTTP " + res.status);
+                }
+            } catch (_) {
+                // Fallback offline si se abre sin servidor
+                usuario = typeof autenticarUsuario === "function"
+                    ? autenticarUsuario(emailVal, passVal)
+                    : null;
+            }
 
             if (!usuario) {
                 if (errorLogin) {
-                    errorLogin.textContent = "Correo o contraseña incorrectos. Verifica con los datos registrados en Mi perfil.";
+                    errorLogin.textContent = "Correo o contraseña incorrectos. Verifica tus credenciales.";
                     errorLogin.hidden = false;
                 }
                 window.AgroGest.showToast("Correo o contraseña incorrectos.", "error");
@@ -93,7 +117,8 @@
             sessionStorage.setItem("agrogest_usuario_id", String(usuario.id));
             sessionStorage.setItem("agrogest_usuario_activo", usuario.correo);
             sessionStorage.setItem("agrogest_usuario_nombre", (usuario.nombres + " " + usuario.apellidos).trim());
-            sessionStorage.setItem("agrogest_usuario_rol", typeof nombreRol === "function" ? nombreRol(usuario.rol) : usuario.rol);
+            const rolStr = String(usuario.rol || "EMPLEADO").toLowerCase();
+            sessionStorage.setItem("agrogest_usuario_rol", typeof nombreRol === "function" ? nombreRol(rolStr) : rolStr);
             window.location.href = "dashboard.html";
         });
     }

@@ -2,7 +2,7 @@
    AgroGest Distribuciones - Inventario (inventario-modal-configurar-stock.js)
    ========================================================= */
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
     "use strict";
 
     let filaActual = null;
@@ -33,10 +33,31 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function applyStoredStock() {
-        const stockMap = window.AgroGest.getStockMap();
+    async function applyStoredStock() {
+        let stockMap = window.AgroGest.getStockMap();
+        let idMap = {};
+
+        try {
+            const res = await fetch("/api/productos");
+            if (res.ok) {
+                const apiProds = await res.json();
+                if (Array.isArray(apiProds) && apiProds.length > 0) {
+                    const synced = {};
+                    apiProds.forEach(function (p) {
+                        synced[p.codigo] = Number(p.stockActual) || 0;
+                        idMap[p.codigo] = p.idProducto;
+                    });
+                    stockMap = synced;
+                    window.AgroGest.setStore("agrogest_inventario_stock", synced);
+                }
+            }
+        } catch (_) { /* fallback local */ }
+
         document.querySelectorAll("#tablaInventario tbody tr").forEach(function (fila) {
             const code = fila.dataset.codigo;
+            if (code && idMap[code]) {
+                fila.dataset.idProducto = String(idMap[code]);
+            }
             if (code && stockMap[code] !== undefined) {
                 const stockSpan = fila.querySelector(".stock-valor");
                 if (stockSpan) {
@@ -47,7 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    applyStoredStock();
+    await applyStoredStock();
 
     document.querySelectorAll(".btn-config").forEach(function (boton) {
         boton.addEventListener("click", function (evento) {
@@ -90,7 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (btnGuardar) {
-        btnGuardar.addEventListener("click", function () {
+        btnGuardar.addEventListener("click", async function () {
             const cantidad = Number(inputCantidad.value);
 
             function fail(msg) {
@@ -123,6 +144,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (nuevoStock < 0) {
                 return fail("El stock no puede quedar negativo.");
+            }
+
+            const idProducto = filaActual.dataset.idProducto ? Number(filaActual.dataset.idProducto) : null;
+            if (idProducto) {
+                const idUsuario = Number(sessionStorage.getItem("agrogest_usuario_id") || "1");
+                try {
+                    const res = await fetch("/api/inventario/movimiento", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            idProducto: idProducto,
+                            idUsuario: idUsuario,
+                            tipo: tipoAjuste.value.toUpperCase(),
+                            cantidad: cantidad,
+                            referencia: "Ajuste manual desde Inventario"
+                        })
+                    });
+                    if (!res.ok) {
+                        const err = await res.json().catch(function () { return {}; });
+                        return fail(err.message || "Error al guardar el ajuste.");
+                    }
+                } catch (_) { /* fallback local */ }
             }
 
             const stockSpan = filaActual.querySelector(".stock-valor");

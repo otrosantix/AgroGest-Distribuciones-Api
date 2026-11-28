@@ -72,7 +72,41 @@
         badge.textContent = total;
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
+    async function fetchProductsFromApi() {
+        try {
+            const res = await fetch("/api/productos");
+            if (res.ok) {
+                const list = await res.json();
+                if (Array.isArray(list) && list.length > 0) {
+                    const mapped = list.map(function (p) {
+                        return {
+                            id: p.idProducto,
+                            codigo: p.codigo,
+                            nombre: p.nombre,
+                            marca: p.marca,
+                            categoria: p.categoria,
+                            proveedor: p.nombreProveedor,
+                            presentacion: p.presentacion,
+                            unidad: p.unidad,
+                            estado: p.estado,
+                            precioCompra: p.precioCompra,
+                            precioVenta: p.precioVenta,
+                            stockMinimo: p.stockMinimo,
+                            icono: p.icono,
+                            descripcion: p.descripcion
+                        };
+                    });
+                    window.AgroGest.setStore("agrogest_productos", mapped);
+                    return mapped;
+                }
+            }
+        } catch (_) {
+            // Fallback offline
+        }
+        return getProducts();
+    }
+
+    document.addEventListener("DOMContentLoaded", async function () {
         const grid = document.getElementById("grillaProductos");
         const searchInput = document.getElementById("buscarProductos");
         const emptyMsg = document.getElementById("sinProductos");
@@ -81,7 +115,7 @@
         if (!grid) return;
 
         let activeCategory = "TODOS";
-        const products = getProducts();
+        const products = await fetchProductsFromApi();
 
         grid.innerHTML = "";
         products.forEach(function (prod) {

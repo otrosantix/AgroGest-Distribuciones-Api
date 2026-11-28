@@ -5,6 +5,34 @@
 (function () {
     "use strict";
 
+    const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+    function formatApiVenta(v) {
+        const d = new Date(v.fecha);
+        const day = String(d.getDate()).padStart(2, "0");
+        const fechaStr = day + " " + MESES[d.getMonth()] + " " + d.getFullYear();
+        const horaStr = d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+        const pagoMap = { EFECTIVO: "Efectivo", NEQUI: "Nequi", TRANSFERENCIA: "Transferencia" };
+        const estadoMap = { COMPLETADA: "Completada", PENDIENTE: "Pendiente", ANULADA: "Anulada" };
+
+        return {
+            id: v.numeroFactura || ("VEN-" + String(v.idVenta).padStart(5, "0")),
+            idVenta: v.idVenta,
+            cliente: v.nombreCliente || "Cliente",
+            documento: "ID #" + (v.idCliente || "-"),
+            fecha: fechaStr,
+            fechaDia: window.AgroGest.getLocalDateKey(d),
+            fechaISO: v.fecha,
+            hora: horaStr,
+            pago: pagoMap[v.metodoPago] || "Efectivo",
+            estado: estadoMap[v.estado] || "Completada",
+            total: Number(v.total) || 0,
+            productos: Array.isArray(v.detalles) ? v.detalles.map(function (det) {
+                return { nombre: det.nombreProducto, cantidad: det.cantidad, precio: det.precioUnitario };
+            }) : []
+        };
+    }
+
     function resolveSaleDateKey(v) {
         if (v.fechaDia) return v.fechaDia;
         if (v.fechaISO) return window.AgroGest.getLocalDateKey(v.fechaISO);
@@ -21,6 +49,7 @@
         const pagoIcon = v.pago === "Nequi" ? "bi-phone" : (v.pago === "Transferencia" ? "bi-bank" : "bi-cash-stack");
         const estadoClass = v.estado === "Pendiente" ? "etiqueta-amarillo" : "etiqueta-verde";
         const estadoIcon = v.estado === "Pendiente" ? "bi-clock" : "bi-check-circle";
+        const detailParam = v.idVenta ? String(v.idVenta) : v.id;
 
         tr.innerHTML =
             '<td>' +
@@ -39,12 +68,12 @@
             '</td>' +
             '<td>' +
                 '<span class="d-block">' + v.productos.length + (v.productos.length === 1 ? ' producto' : ' productos') + '</span>' +
-                '<a href="detalle-venta.html?id=' + encodeURIComponent(v.id) + '" class="ver-detalle">Ver detalle</a>' +
+                '<a href="detalle-venta.html?id=' + encodeURIComponent(detailParam) + '" class="ver-detalle">Ver detalle</a>' +
             '</td>' +
             '<td class="fw-bold">' + window.AgroGest.formatCOP(v.total) + '</td>' +
             '<td><span class="etiqueta ' + pagoClass + '"><i class="bi ' + pagoIcon + '"></i> ' + v.pago + '</span></td>' +
             '<td><span class="etiqueta ' + estadoClass + '"><i class="bi ' + estadoIcon + '"></i> ' + v.estado + '</span></td>' +
-            '<td class="text-center"><a href="detalle-venta.html?id=' + encodeURIComponent(v.id) + '" class="btn btn-ver"><i class="bi bi-eye me-1"></i> Ver</a></td>';
+            '<td class="text-center"><a href="detalle-venta.html?id=' + encodeURIComponent(detailParam) + '" class="btn btn-ver"><i class="bi bi-eye me-1"></i> Ver</a></td>';
 
         return tr;
     }
@@ -84,7 +113,20 @@
         return diffDays >= 0 && diffDays < 7;
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
+    async function fetchSales() {
+        try {
+            const res = await fetch("/api/ventas");
+            if (res.ok) {
+                const apiSales = await res.json();
+                if (Array.isArray(apiSales)) {
+                    return apiSales.map(formatApiVenta);
+                }
+            }
+        } catch (_) { /* fallback local */ }
+        return window.AgroGest.getStore("agrogest_ventas_extra", []);
+    }
+
+    document.addEventListener("DOMContentLoaded", async function () {
         const tbody = document.getElementById("tablaVentasBody");
         const searchInput = document.getElementById("buscarVenta");
         const emptyMsg = document.getElementById("sinVentas");
@@ -94,15 +136,15 @@
 
         if (!tbody) return;
 
-        const extraSales = window.AgroGest.getStore("agrogest_ventas_extra", []);
-        if (Array.isArray(extraSales) && extraSales.length > 0) {
-            extraSales.slice().reverse().forEach(function (venta) {
+        let allSales = await fetchSales();
+        if (Array.isArray(allSales) && allSales.length > 0) {
+            allSales.slice().reverse().forEach(function (venta) {
                 tbody.insertBefore(createExtraRow(venta), tbody.firstChild);
             });
         }
 
         let currentDayKey = window.AgroGest.getLocalDateKey();
-        updateDailyKPIs(extraSales, currentDayKey);
+        updateDailyKPIs(allSales, currentDayKey);
 
         let activeStatus = "todos";
         let activeDate = "todas";
@@ -131,13 +173,12 @@
             if (emptyMsg) emptyMsg.hidden = visible > 0;
         }
 
-        // Reinicio automático si cambia el día (medianoche local) sin recargar la página
-        setInterval(function () {
+        setInterval(async function () {
             const nowKey = window.AgroGest.getLocalDateKey();
             if (nowKey !== currentDayKey) {
                 currentDayKey = nowKey;
-                const latestSales = window.AgroGest.getStore("agrogest_ventas_extra", []);
-                updateDailyKPIs(latestSales, currentDayKey);
+                allSales = await fetchSales();
+                updateDailyKPIs(allSales, currentDayKey);
                 applyFilters();
             }
         }, 30000);

@@ -45,11 +45,13 @@ public class VentaService {
         Venta venta = new Venta();
         venta.setFecha(LocalDateTime.now());
         venta.setEstado(EstadoVenta.COMPLETADA);
+        venta.setMetodoPago(req.getMetodoPago() != null ? req.getMetodoPago() : MetodoPago.EFECTIVO);
+        venta.setObservaciones(req.getObservaciones());
         venta.setCliente(cliente);
         venta.setUsuario(usuario);
 
         List<DetalleVenta> detalles = new ArrayList<>();
-        double total = 0.0;
+        double subtotal = 0.0;
 
         for (DetalleVentaRequest item : req.getDetalles()) {
             Producto prod = productoRepository.findById(item.getIdProducto())
@@ -70,20 +72,32 @@ public class VentaService {
             det.setSubtotal(prod.getPrecioVenta() * item.getCantidad());
             detalles.add(det);
 
-            total += det.getSubtotal();
+            subtotal += det.getSubtotal();
         }
 
+        double pct = req.getDescuentoPorcentaje() != null
+                ? Math.min(100.0, Math.max(0.0, req.getDescuentoPorcentaje()))
+                : 0.0;
+        double descuentoMonto = Math.round(subtotal * (pct / 100.0));
+        double total = Math.max(0.0, subtotal - descuentoMonto);
+
+        venta.setSubtotal(subtotal);
+        venta.setDescuento(descuentoMonto);
         venta.setTotal(total);
         venta.setDetalles(detalles);
-        Venta guardada = ventaRepository.save(venta);
 
-        // Registrar movimientos de inventario
+        Venta guardada = ventaRepository.save(venta);
+        if (guardada.getNumeroFactura() == null) {
+            guardada.setNumeroFactura(String.format("VEN-%05d", guardada.getIdVenta()));
+            guardada = ventaRepository.save(guardada);
+        }
+
         for (DetalleVenta det : guardada.getDetalles()) {
             MovimientoInventario mov = new MovimientoInventario();
             mov.setTipo(TipoMovimiento.SALIDA);
             mov.setCantidad(det.getCantidad());
             mov.setFecha(LocalDateTime.now());
-            mov.setReferencia("Venta #" + guardada.getIdVenta());
+            mov.setReferencia("Venta " + guardada.getNumeroFactura());
             mov.setProducto(det.getProducto());
             mov.setUsuario(usuario);
             movimientoRepository.save(mov);
@@ -106,9 +120,14 @@ public class VentaService {
 
         return new VentaResponse(
                 v.getIdVenta(),
+                v.getNumeroFactura(),
                 v.getFecha(),
+                v.getSubtotal(),
+                v.getDescuento(),
                 v.getTotal(),
+                v.getMetodoPago(),
                 v.getEstado(),
+                v.getObservaciones(),
                 v.getCliente() != null ? v.getCliente().getIdCliente() : null,
                 v.getCliente() != null ? v.getCliente().getNombres() + " " + v.getCliente().getApellidos() : null,
                 v.getUsuario() != null ? v.getUsuario().getIdUsuario() : null,

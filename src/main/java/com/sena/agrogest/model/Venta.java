@@ -20,15 +20,31 @@ public class Venta {
     @Column(name = "id_venta")
     private Long idVenta;
 
+    @Column(name = "numero_factura", unique = true, length = 25)
+    private String numeroFactura;
+
     @Column(nullable = false)
     private LocalDateTime fecha;
+
+    @Column(nullable = false)
+    private Double subtotal;
+
+    @Column(nullable = false)
+    private Double descuento;
 
     @Column(nullable = false)
     private Double total;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "metodo_pago", nullable = false, length = 20)
+    private MetodoPago metodoPago;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EstadoVenta estado;
+
+    @Column(columnDefinition = "TEXT")
+    private String observaciones;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_cliente")

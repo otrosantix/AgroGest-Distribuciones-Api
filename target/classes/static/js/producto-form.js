@@ -11,7 +11,7 @@
         return digits ? Number(digits) : 0;
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
         const form = document.getElementById("formProducto");
         if (!form) return;
 
@@ -38,11 +38,37 @@
         const previewImg = document.getElementById("previewImagenProducto");
         const iconDefault = document.getElementById("iconoImagenDefecto");
 
-        const products = window.AgroGest.getStore("agrogest_productos", []);
         let currentProduct = null;
+        let products = window.AgroGest.getStore("agrogest_productos", []);
 
-        if (isEdit && editId && Array.isArray(products)) {
-            currentProduct = products.find(function (p) { return String(p.id) === String(editId); });
+        if (isEdit && editId) {
+            try {
+                const res = await fetch("/api/productos/" + encodeURIComponent(editId));
+                if (res.ok) {
+                    const p = await res.json();
+                    currentProduct = {
+                        id: p.idProducto,
+                        codigo: p.codigo,
+                        nombre: p.nombre,
+                        marca: p.marca,
+                        categoria: p.categoria,
+                        proveedor: p.nombreProveedor,
+                        presentacion: p.presentacion,
+                        unidad: p.unidad,
+                        estado: p.estado,
+                        precioCompra: p.precioCompra,
+                        precioVenta: p.precioVenta,
+                        stockActual: p.stockActual,
+                        stockMinimo: p.stockMinimo,
+                        descripcion: p.descripcion
+                    };
+                }
+            } catch (_) { /* fallback local */ }
+
+            if (!currentProduct && Array.isArray(products)) {
+                currentProduct = products.find(function (p) { return String(p.id) === String(editId); });
+            }
+
             if (currentProduct) {
                 if (codigoEl) codigoEl.value = currentProduct.codigo || "";
                 if (nombreEl) nombreEl.value = currentProduct.nombre || "";
@@ -94,7 +120,7 @@
             });
         }
 
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
             event.preventDefault();
 
             const precioCompra = parsePrice(compraEl ? compraEl.value : 0);
@@ -116,23 +142,47 @@
                 HERRAMIENTAS: "bi-tools"
             };
 
-            const payload = {
-                id: currentProduct ? currentProduct.id : Date.now(),
+            const apiPayload = {
                 codigo: codigoEl.value.trim(),
                 nombre: nombreEl.value.trim(),
                 marca: marcaEl ? marcaEl.value.trim() : "",
                 categoria: catVal,
-                proveedor: proveedorEl ? proveedorEl.value : "",
-                nit: nitEl ? nitEl.value.trim() : "",
                 presentacion: presentacionEl ? presentacionEl.value.trim() : "",
                 unidad: unidadEl ? unidadEl.value : "",
                 estado: estadoEl ? estadoEl.value : "Activo",
                 precioCompra: precioCompra,
                 precioVenta: precioVenta,
+                stockActual: currentProduct && currentProduct.stockActual !== undefined ? currentProduct.stockActual : 0,
                 stockMinimo: Number(stockMinEl ? stockMinEl.value : 0) || 0,
                 icono: iconMap[catVal] || "bi-box-seam",
-                descripcion: descEl ? descEl.value.trim() : ""
+                descripcion: descEl ? descEl.value.trim() : "",
+                idProveedor: 1
             };
+
+            try {
+                const url = isEdit && currentProduct ? "/api/productos/" + encodeURIComponent(currentProduct.id) : "/api/productos";
+                const method = isEdit && currentProduct ? "PUT" : "POST";
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(apiPayload)
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(function () { return {}; });
+                    window.AgroGest.showToast(err.message || "Error al guardar el producto.", "error");
+                    return;
+                }
+                window.location.href = "productos.html";
+                return;
+            } catch (_) {
+                // Fallback local
+            }
+
+            const payload = Object.assign({}, apiPayload, {
+                id: currentProduct ? currentProduct.id : Date.now(),
+                proveedor: proveedorEl ? proveedorEl.value : "",
+                nit: nitEl ? nitEl.value.trim() : ""
+            });
 
             const list = Array.isArray(products) ? products.slice() : [];
             if (currentProduct) {

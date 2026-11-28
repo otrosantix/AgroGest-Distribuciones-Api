@@ -72,8 +72,29 @@
         return col;
     }
 
+    async function fetchPublicProducts() {
+        try {
+            var res = await fetch("/api/productos");
+            if (res.ok) {
+                var apiList = await res.json();
+                if (Array.isArray(apiList) && apiList.length > 0) {
+                    return apiList.map(function (p) {
+                        return {
+                            nombre:      p.nombre || "Producto",
+                            categoria:   (p.categoria || "GENERAL").toUpperCase(),
+                            precioVenta: Number(p.precioVenta) || 0,
+                            icono:       p.icono || "bi-box-seam",
+                            descripcion: p.descripcion || ""
+                        };
+                    });
+                }
+            }
+        } catch (_) { /* fallback local */ }
+        return getPublicProducts();
+    }
+
     /* ---- Inicialización ---- */
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
         var grid           = document.getElementById("grillaProductos");
         var searchInput    = document.getElementById("buscarProductos");
         var emptyMsg       = document.getElementById("sinProductos");
@@ -82,7 +103,7 @@
         if (!grid) return;
 
         var activeCategory = "TODOS";
-        var products       = getPublicProducts();
+        var products       = await fetchPublicProducts();
 
         /* Renderizar tarjetas */
         grid.innerHTML = "";

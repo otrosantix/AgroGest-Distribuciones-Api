@@ -10,9 +10,40 @@
         return sessionStorage.getItem("agrogest_usuario_id") || "1";
     }
 
-    function mostrarMisDatos() {
+    function normalizeApiUser(u) {
+        return {
+            id: u.idUsuario,
+            tipoDoc: u.tipoDocumento || "CC",
+            numDoc: u.numeroDocumento || "",
+            fechaNac: u.fechaNacimiento || "",
+            nombres: u.nombres,
+            apellidos: u.apellidos,
+            genero: u.genero || "",
+            celular: u.celular || "",
+            fijo: u.telefonoFijo || "",
+            direccion: u.direccion || "",
+            ciudad: u.ciudad || "",
+            correo: u.correo,
+            rol: String(u.rol || "EMPLEADO").toLowerCase()
+        };
+    }
+
+    async function fetchUsers() {
+        try {
+            const res = await fetch("/api/usuarios");
+            if (res.ok) {
+                const apiList = await res.json();
+                if (Array.isArray(apiList) && apiList.length > 0) {
+                    return apiList.map(normalizeApiUser);
+                }
+            }
+        } catch (_) { /* fallback local */ }
+        return obtenerUsuarios();
+    }
+
+    function mostrarMisDatos(lista) {
         const activeId = getActiveUserId();
-        const yo = buscarUsuario(activeId) || buscarUsuario(1);
+        const yo = lista.find(function (u) { return String(u.id) === String(activeId); }) || lista[0];
         if (!yo) return;
 
         document.getElementById("miAvatar").textContent = sacarIniciales(yo.nombres, yo.apellidos);
@@ -29,13 +60,12 @@
         }
     }
 
-    function mostrarCuentas() {
+    function mostrarCuentas(lista) {
         const tabla = document.getElementById("tabla-cuentas-cuerpo");
         const contador = document.getElementById("contador-cuentas");
         if (!tabla || !contador) return;
 
         const activeId = getActiveUserId();
-        const lista = obtenerUsuarios();
         tabla.innerHTML = "";
 
         lista.forEach(function (u) {
@@ -77,9 +107,17 @@
 
             const btnEliminar = fila.querySelector(".btn-eliminar-cuenta");
             if (btnEliminar) {
-                btnEliminar.addEventListener("click", function () {
-                    if (eliminarUsuario(u.id)) {
-                        mostrarCuentas();
+                btnEliminar.addEventListener("click", async function () {
+                    let deleted = false;
+                    try {
+                        const res = await fetch("/api/usuarios/" + encodeURIComponent(u.id), { method: "DELETE" });
+                        deleted = res.ok;
+                    } catch (_) {
+                        deleted = eliminarUsuario(u.id);
+                    }
+                    if (deleted) {
+                        const nuevaLista = await fetchUsers();
+                        mostrarCuentas(nuevaLista);
                         if (window.AgroGest) {
                             window.AgroGest.showToast("Cuenta eliminada correctamente.", "success");
                         }
@@ -93,8 +131,9 @@
             : lista.length + " cuentas con acceso";
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
-        mostrarMisDatos();
-        mostrarCuentas();
+    document.addEventListener("DOMContentLoaded", async function () {
+        const lista = await fetchUsers();
+        mostrarMisDatos(lista);
+        mostrarCuentas(lista);
     });
 })();
