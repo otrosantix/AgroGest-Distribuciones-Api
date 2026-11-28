@@ -13,18 +13,53 @@
         { nombre: "Jorge Ramírez", documento: "CC 1.045.667.889", telefono: "320 654 9871", correo: "jorge.ramirez@gmail.com" }
     ];
 
-    const CATALOG = [
-        { codigo: "PRO-0101", nombre: "Semilla de Maíz Híbrido", categoria: "Semillas", precio: 45000, disponibles: 120, unidad: "kg", icono: "bi-bag" },
-        { codigo: "PRO-0103", nombre: "Fertilizante Líquido", categoria: "Fertilizantes", precio: 32500, disponibles: 25, unidad: "L", icono: "bi-droplet" },
-        { codigo: "PRO-0202", nombre: "Pulverizadora Manual", categoria: "Herramientas", precio: 120000, disponibles: 8, unidad: "Unidad", icono: "bi-box-seam" },
-        { codigo: "PRO-0084", nombre: "Semilla de Trigo", categoria: "Semillas", precio: 28000, disponibles: 60, unidad: "kg", icono: "bi-tree" }
-    ];
+    function buildCatalog() {
+        const storedProds = window.AgroGest.getStore("agrogest_productos", null);
+        const stockMap = window.AgroGest.getStockMap();
+        const baseMap = window.AgroGest.DEFAULT_INVENTORY || {};
+
+        if (Array.isArray(storedProds) && storedProds.length > 0) {
+            return storedProds.map(function (p) {
+                const code = p.codigo || ("PRO-" + String(p.id).padStart(4, "0"));
+                const def = baseMap[code];
+                const disponibles = stockMap[code] !== undefined
+                    ? Number(stockMap[code])
+                    : (def ? def.stockInicial : 0);
+                const rawCat = (p.categoria || "GENERAL").toLowerCase();
+                const catFormatted = rawCat.charAt(0).toUpperCase() + rawCat.slice(1);
+                return {
+                    codigo: code,
+                    nombre: p.nombre,
+                    categoria: catFormatted,
+                    precio: Number(p.precioVenta) || 0,
+                    disponibles: disponibles,
+                    unidad: (def && def.unidad) || p.unidad || "Unidad",
+                    icono: p.icono || "bi-box-seam"
+                };
+            });
+        }
+
+        return Object.keys(baseMap).map(function (code) {
+            const p = baseMap[code];
+            const rawCat = (p.categoria || "GENERAL").toLowerCase();
+            return {
+                codigo: p.codigo,
+                nombre: p.nombre,
+                categoria: rawCat.charAt(0).toUpperCase() + rawCat.slice(1),
+                precio: p.precio,
+                disponibles: stockMap[code] !== undefined ? Number(stockMap[code]) : p.stockInicial,
+                unidad: p.unidad,
+                icono: p.icono
+            };
+        });
+    }
 
     document.addEventListener("DOMContentLoaded", function () {
         const selectCliente = document.getElementById("selectCliente");
         const tarjetaCliente = document.getElementById("clienteElegido");
         const btnQuitarCliente = document.getElementById("btnQuitarCliente");
         const tbody = document.getElementById("tablaProductosVenta");
+        const emptyRowsMsg = document.getElementById("sinProductosVenta");
         const inputBuscarProd = document.getElementById("buscarProductoVenta");
         const selectCat = document.getElementById("categoriaProductoVenta");
         const btnAgregarProd = document.getElementById("btnAgregarProducto");
@@ -34,18 +69,18 @@
 
         if (!tbody) return;
 
-        // Cargar clientes (predeterminados + registrados en nuevo-cliente.html)
+        // Pantalla arranca completamente limpia (sin cliente ni productos preseleccionados)
         const extraClients = window.AgroGest.getStore("agrogest_clientes", []);
         const clients = DEFAULT_CLIENTS.concat(Array.isArray(extraClients) ? extraClients : []);
-        let selectedClient = clients[0];
+        let selectedClient = null;
+        const catalog = buildCatalog();
 
         if (selectCliente) {
-            selectCliente.innerHTML = '<option value="">Buscar cliente por nombre o documento...</option>';
+            selectCliente.innerHTML = '<option value="" selected>Buscar cliente por nombre o documento...</option>';
             clients.forEach(function (c, idx) {
                 const opt = document.createElement("option");
                 opt.value = String(idx);
                 opt.textContent = c.nombre + " - " + c.documento;
-                if (idx === 0) opt.selected = true;
                 selectCliente.appendChild(opt);
             });
 
@@ -94,6 +129,10 @@
                 subtotal += rowSub;
             });
 
+            if (emptyRowsMsg) {
+                emptyRowsMsg.hidden = rows.length > 0;
+            }
+
             let pct = Number(inputDescuento ? inputDescuento.value : 0);
             if (Number.isNaN(pct) || pct < 0) pct = 0;
             if (pct > 100) pct = 100;
@@ -112,7 +151,7 @@
             const btnPlus = row.querySelector(".btn-sumar-prod");
             const btnDel = row.querySelector(".btn-eliminar");
             const qtyEl = row.querySelector(".stepper-valor");
-            const maxStock = Number(row.dataset.max || 99);
+            const maxStock = Number(row.dataset.max || 0);
 
             btnMinus.addEventListener("click", function () {
                 const current = Number(qtyEl.textContent) || 1;
@@ -139,14 +178,23 @@
         }
 
         function appendProductRow(prod, initialQty) {
+            if (prod.disponibles <= 0) {
+                window.AgroGest.showToast("Producto agotado: no hay unidades disponibles en inventario.", "error");
+                return false;
+            }
+
             const existing = tbody.querySelector('tr[data-codigo="' + prod.codigo + '"]');
             if (existing) {
                 const qtyEl = existing.querySelector(".stepper-valor");
-                const max = Number(existing.dataset.max || 99);
-                const next = Math.min(max, (Number(qtyEl.textContent) || 1) + (initialQty || 1));
-                qtyEl.textContent = next;
+                const max = Number(existing.dataset.max || 0);
+                const current = Number(qtyEl.textContent) || 1;
+                if (current >= max) {
+                    window.AgroGest.showToast("Ya alcanzaste el máximo stock disponible para " + prod.nombre + ".", "error");
+                    return false;
+                }
+                qtyEl.textContent = Math.min(max, current + (initialQty || 1));
                 recalcTotals();
-                return;
+                return true;
             }
 
             const tr = document.createElement("tr");
@@ -187,17 +235,21 @@
             tbody.appendChild(tr);
             wireRow(tr);
             recalcTotals();
+            return true;
         }
-
-        tbody.querySelectorAll("tr").forEach(wireRow);
 
         if (btnAgregarProd) {
             btnAgregarProd.addEventListener("click", function () {
                 const query = inputBuscarProd ? inputBuscarProd.value.trim().toLowerCase() : "";
                 const cat = selectCat ? selectCat.value : "";
 
-                const match = CATALOG.find(function (p) {
-                    const matchCat = !cat || cat === "Seleccionar categoría" || p.categoria === cat;
+                if (!query && (!cat || cat === "Seleccionar categoría")) {
+                    window.AgroGest.showToast("Escribe el nombre/código o selecciona una categoría.", "error");
+                    return;
+                }
+
+                const match = catalog.find(function (p) {
+                    const matchCat = !cat || cat === "Seleccionar categoría" || p.categoria.toLowerCase() === cat.toLowerCase();
                     const matchText = !query || p.nombre.toLowerCase().includes(query) || p.codigo.toLowerCase().includes(query);
                     return matchCat && matchText;
                 });
@@ -207,9 +259,10 @@
                     return;
                 }
 
-                appendProductRow(match, 1);
-                if (inputBuscarProd) inputBuscarProd.value = "";
-                window.AgroGest.showToast("Producto agregado: " + match.nombre, "success");
+                if (appendProductRow(match, 1)) {
+                    if (inputBuscarProd) inputBuscarProd.value = "";
+                    window.AgroGest.showToast("Producto agregado: " + match.nombre, "success");
+                }
             });
         }
 
@@ -238,6 +291,13 @@
                 };
             });
 
+            // Descuento atómico de stock (valida todos antes de descontar)
+            const deduction = window.AgroGest.deductStockAtomic(items);
+            if (!deduction.ok) {
+                window.AgroGest.showToast(deduction.error, "error");
+                return;
+            }
+
             const subtotal = items.reduce(function (s, it) { return s + it.cantidad * it.precio; }, 0);
             const pct = Math.min(100, Math.max(0, Number(inputDescuento ? inputDescuento.value : 0) || 0));
             const descuento = Math.round(subtotal * (pct / 100));
@@ -247,31 +307,39 @@
             const pagoMap = { "pago-efectivo": "Efectivo", "pago-nequi": "Nequi", "pago-transferencia": "Transferencia" };
             const pago = methodRadio ? (pagoMap[methodRadio.id] || "Efectivo") : "Efectivo";
 
-            const extraSales = window.AgroGest.getStore("agrogest_ventas_extra", []);
-            const nextNum = 126 + extraSales.length;
-            const now = new Date();
-            const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-            const fechaStr = String(now.getDate()).padStart(2, "0") + " " + months[now.getMonth()] + " " + now.getFullYear();
+            try {
+                const extraSales = window.AgroGest.getStore("agrogest_ventas_extra", []);
+                const nextNum = 126 + extraSales.length;
+                const now = new Date();
+                const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+                const fechaStr = String(now.getDate()).padStart(2, "0") + " " + months[now.getMonth()] + " " + now.getFullYear();
 
-            extraSales.push({
-                id: "VEN-00" + nextNum,
-                cliente: selectedClient.nombre,
-                documento: selectedClient.documento,
-                correo: selectedClient.correo || "cliente@agrogest.com",
-                telefono: selectedClient.telefono || "300 000 0000",
-                fecha: fechaStr,
-                hora: now.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
-                pago: pago,
-                estado: "Completada",
-                subtotal: subtotal,
-                descuento: descuento,
-                total: total,
-                productos: items
-            });
+                extraSales.push({
+                    id: "VEN-00" + nextNum,
+                    cliente: selectedClient.nombre,
+                    documento: selectedClient.documento,
+                    correo: selectedClient.correo || "cliente@agrogest.com",
+                    telefono: selectedClient.telefono || "300 000 0000",
+                    fecha: fechaStr,
+                    fechaDia: window.AgroGest.getLocalDateKey(now),
+                    fechaISO: now.toISOString(),
+                    hora: now.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
+                    pago: pago,
+                    estado: "Completada",
+                    subtotal: subtotal,
+                    descuento: descuento,
+                    total: total,
+                    productos: items
+                });
 
-            window.AgroGest.setStore("agrogest_ventas_extra", extraSales);
-            window.AgroGest.setStore("agrogest_carrito", []);
-            window.location.href = "ventas.html";
+                window.AgroGest.setStore("agrogest_ventas_extra", extraSales);
+                window.AgroGest.setStore("agrogest_carrito", []);
+                window.location.href = "ventas.html";
+            } catch (err) {
+                // Rollback atómico del stock si falla el registro de la venta
+                window.AgroGest.setStore("agrogest_inventario_stock", deduction.snapshot || {});
+                window.AgroGest.showToast("Error al registrar la venta. El stock no fue modificado.", "error");
+            }
         }
 
         if (btnGuardarTop) btnGuardarTop.addEventListener("click", saveSale);

@@ -11,6 +11,10 @@ import java.util.Map;
 public class ReporteResponse {
     private long totalVentas;
     private double ingresosTotales;
+    private long ventasHoy;
+    private double ingresosHoy;
+    private String productoMasVendidoHoy;
+    private long unidadesMasVendidoHoy;
     private long totalProductos;
     private long productosBajoStock;
     private long totalClientes;

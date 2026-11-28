@@ -34,15 +34,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function applyStoredStock() {
-        const stored = window.AgroGest.getStore("agrogest_inventario_stock", {});
+        const stockMap = window.AgroGest.getStockMap();
         document.querySelectorAll("#tablaInventario tbody tr").forEach(function (fila) {
             const code = fila.dataset.codigo;
-            if (code && stored[code] !== undefined) {
+            if (code && stockMap[code] !== undefined) {
                 const stockSpan = fila.querySelector(".stock-valor");
                 if (stockSpan) {
-                    stockSpan.textContent = stored[code];
+                    stockSpan.textContent = stockMap[code];
                 }
-                updateRowStatus(fila, Number(stored[code]));
+                updateRowStatus(fila, Number(stockMap[code]));
             }
         });
     }

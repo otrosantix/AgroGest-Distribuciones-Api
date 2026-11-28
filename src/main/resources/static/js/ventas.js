@@ -5,10 +5,17 @@
 (function () {
     "use strict";
 
+    function resolveSaleDateKey(v) {
+        if (v.fechaDia) return v.fechaDia;
+        if (v.fechaISO) return window.AgroGest.getLocalDateKey(v.fechaISO);
+        return window.AgroGest.getLocalDateKey();
+    }
+
     function createExtraRow(v) {
         const tr = document.createElement("tr");
+        const dateKey = resolveSaleDateKey(v);
         tr.dataset.estado = (v.estado || "Completada").toLowerCase();
-        tr.dataset.fechaGrupo = "hoy";
+        tr.dataset.fechaDia = dateKey;
 
         const pagoClass = v.pago === "Nequi" ? "etiqueta-morado" : (v.pago === "Transferencia" ? "etiqueta-azul" : "etiqueta-verde");
         const pagoIcon = v.pago === "Nequi" ? "bi-phone" : (v.pago === "Transferencia" ? "bi-bank" : "bi-cash-stack");
@@ -42,6 +49,41 @@
         return tr;
     }
 
+    function updateDailyKPIs(sales, todayKey) {
+        const metrics = window.AgroGest.computeDailyMetrics(sales, todayKey);
+
+        const elVentasHoy = document.getElementById("statVentasHoy");
+        const elVentasHoyNota = document.getElementById("statVentasHoyNota");
+        const elIngresosHoy = document.getElementById("statIngresosHoy");
+        const elIngresosHoyNota = document.getElementById("statIngresosHoyNota");
+        const elProdTop = document.getElementById("statProductoTop");
+        const elProdTopNota = document.getElementById("statProductoTopNota");
+        const elVentasMes = document.getElementById("statVentasMes");
+        const elVentasMesNota = document.getElementById("statVentasMesNota");
+
+        if (elVentasHoy) elVentasHoy.textContent = String(metrics.ventasHoy);
+        if (elVentasHoyNota) elVentasHoyNota.textContent = "Fecha: " + metrics.dateKey;
+        if (elIngresosHoy) elIngresosHoy.textContent = window.AgroGest.formatCOP(metrics.ingresosHoy);
+        if (elIngresosHoyNota) elIngresosHoyNota.textContent = "Acumulado de hoy";
+        if (elProdTop) elProdTop.textContent = metrics.productoMasVendido;
+        if (elProdTopNota) {
+            elProdTopNota.textContent = metrics.unidadesMasVendido === 1
+                ? "1 unidad vendida"
+                : metrics.unidadesMasVendido + " unidades vendidas";
+        }
+        if (elVentasMes) elVentasMes.textContent = window.AgroGest.formatCOP(metrics.ventasMes);
+        if (elVentasMesNota) elVentasMesNota.textContent = "Mes " + metrics.dateKey.slice(0, 7);
+    }
+
+    function isSameWeek(dateKey, todayKey) {
+        if (!dateKey || !todayKey) return false;
+        const d1 = new Date(dateKey + "T00:00:00");
+        const d2 = new Date(todayKey + "T00:00:00");
+        if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return false;
+        const diffDays = Math.floor((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24));
+        return diffDays >= 0 && diffDays < 7;
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         const tbody = document.getElementById("tablaVentasBody");
         const searchInput = document.getElementById("buscarVenta");
@@ -59,6 +101,9 @@
             });
         }
 
+        let currentDayKey = window.AgroGest.getLocalDateKey();
+        updateDailyKPIs(extraSales, currentDayKey);
+
         let activeStatus = "todos";
         let activeDate = "todas";
 
@@ -70,12 +115,13 @@
             rows.forEach(function (row) {
                 const matchText = !query || row.textContent.toLowerCase().includes(query);
                 const rowEstado = (row.dataset.estado || "").toLowerCase();
-                const rowFecha = (row.dataset.fechaGrupo || "mes").toLowerCase();
+                const rowDay = row.dataset.fechaDia || "";
 
                 const matchStatus = activeStatus === "todos" || rowEstado === activeStatus;
                 let matchDate = true;
-                if (activeDate === "hoy") matchDate = rowFecha === "hoy";
-                else if (activeDate === "semana") matchDate = rowFecha === "hoy" || rowFecha === "semana";
+                if (activeDate === "hoy") matchDate = rowDay === currentDayKey;
+                else if (activeDate === "semana") matchDate = isSameWeek(rowDay, currentDayKey);
+                else if (activeDate === "mes") matchDate = rowDay.slice(0, 7) === currentDayKey.slice(0, 7);
 
                 const show = matchText && matchStatus && matchDate;
                 row.style.display = show ? "" : "none";
@@ -84,6 +130,17 @@
 
             if (emptyMsg) emptyMsg.hidden = visible > 0;
         }
+
+        // Reinicio automático si cambia el día (medianoche local) sin recargar la página
+        setInterval(function () {
+            const nowKey = window.AgroGest.getLocalDateKey();
+            if (nowKey !== currentDayKey) {
+                currentDayKey = nowKey;
+                const latestSales = window.AgroGest.getStore("agrogest_ventas_extra", []);
+                updateDailyKPIs(latestSales, currentDayKey);
+                applyFilters();
+            }
+        }, 30000);
 
         if (searchInput) {
             searchInput.addEventListener("input", applyFilters);

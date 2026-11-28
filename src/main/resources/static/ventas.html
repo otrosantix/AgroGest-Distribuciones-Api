@@ -92,15 +92,15 @@
             </div>
         </div>
 
-        <!-- Tarjetas de resumen -->
+        <!-- Tarjetas de resumen (calculadas dinámicamente por día) -->
         <section class="row g-3 mb-4" aria-label="Resumen de ventas">
             <div class="col-md-6 col-lg-3">
                 <div class="tarjeta-stat d-flex align-items-center gap-3 h-100">
                     <div class="icono-stat"><i class="bi bi-cart3"></i></div>
                     <div>
                         <p class="stat-etiqueta">Ventas de hoy</p>
-                        <p class="stat-valor">24</p>
-                        <p class="stat-variacion">+12% vs ayer</p>
+                        <p class="stat-valor" id="statVentasHoy">0</p>
+                        <p class="stat-nota" id="statVentasHoyNota">Hoy</p>
                     </div>
                 </div>
             </div>
@@ -109,8 +109,8 @@
                     <div class="icono-stat"><i class="bi bi-wallet2"></i></div>
                     <div>
                         <p class="stat-etiqueta">Ingresos de hoy</p>
-                        <p class="stat-valor">$1.850.000 COP</p>
-                        <p class="stat-variacion">+8% vs ayer</p>
+                        <p class="stat-valor" id="statIngresosHoy">$0 COP</p>
+                        <p class="stat-nota" id="statIngresosHoyNota">Acumulado del día</p>
                     </div>
                 </div>
             </div>
@@ -119,8 +119,8 @@
                     <div class="icono-stat"><i class="bi bi-star"></i></div>
                     <div>
                         <p class="stat-etiqueta">Producto más vendido</p>
-                        <p class="stat-valor">Semilla de Maíz Híbrido</p>
-                        <p class="stat-nota">45 unidades vendidas</p>
+                        <p class="stat-valor" id="statProductoTop">Sin ventas hoy</p>
+                        <p class="stat-nota" id="statProductoTopNota">0 unidades vendidas</p>
                     </div>
                 </div>
             </div>
@@ -129,8 +129,8 @@
                     <div class="icono-stat"><i class="bi bi-graph-up-arrow"></i></div>
                     <div>
                         <p class="stat-etiqueta">Ventas del mes</p>
-                        <p class="stat-valor">$18.750.000 COP</p>
-                        <p class="stat-variacion">+15% vs mes anterior</p>
+                        <p class="stat-valor" id="statVentasMes">$0 COP</p>
+                        <p class="stat-nota" id="statVentasMesNota">Acumulado mensual</p>
                     </div>
                 </div>
             </div>
@@ -175,7 +175,7 @@
                         </tr>
                     </thead>
                     <tbody id="tablaVentasBody">
-                        <tr data-estado="completada" data-fecha-grupo="hoy">
+                        <tr data-estado="completada" data-fecha-dia="2026-08-14">
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="icono-doc"><i class="bi bi-file-earmark-text"></i></span>
@@ -199,7 +199,7 @@
                             <td><span class="etiqueta etiqueta-verde"><i class="bi bi-check-circle"></i> Completada</span></td>
                             <td class="text-center"><a href="detalle-venta.html?id=VEN-00125" class="btn btn-ver"><i class="bi bi-eye me-1"></i> Ver</a></td>
                         </tr>
-                        <tr data-estado="completada" data-fecha-grupo="hoy">
+                        <tr data-estado="completada" data-fecha-dia="2026-08-14">
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="icono-doc"><i class="bi bi-file-earmark-text"></i></span>
@@ -223,7 +223,7 @@
                             <td><span class="etiqueta etiqueta-verde"><i class="bi bi-check-circle"></i> Completada</span></td>
                             <td class="text-center"><a href="detalle-venta.html?id=VEN-00124" class="btn btn-ver"><i class="bi bi-eye me-1"></i> Ver</a></td>
                         </tr>
-                        <tr data-estado="completada" data-fecha-grupo="semana">
+                        <tr data-estado="completada" data-fecha-dia="2026-08-13">
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="icono-doc"><i class="bi bi-file-earmark-text"></i></span>
@@ -247,7 +247,7 @@
                             <td><span class="etiqueta etiqueta-verde"><i class="bi bi-check-circle"></i> Completada</span></td>
                             <td class="text-center"><a href="detalle-venta.html?id=VEN-00123" class="btn btn-ver"><i class="bi bi-eye me-1"></i> Ver</a></td>
                         </tr>
-                        <tr data-estado="pendiente" data-fecha-grupo="semana">
+                        <tr data-estado="pendiente" data-fecha-dia="2026-08-13">
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="icono-doc"><i class="bi bi-file-earmark-text"></i></span>
@@ -271,7 +271,7 @@
                             <td><span class="etiqueta etiqueta-amarillo"><i class="bi bi-clock"></i> Pendiente</span></td>
                             <td class="text-center"><a href="detalle-venta.html?id=VEN-00122" class="btn btn-ver"><i class="bi bi-eye me-1"></i> Ver</a></td>
                         </tr>
-                        <tr data-estado="completada" data-fecha-grupo="mes">
+                        <tr data-estado="completada" data-fecha-dia="2026-08-12">
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="icono-doc"><i class="bi bi-file-earmark-text"></i></span>

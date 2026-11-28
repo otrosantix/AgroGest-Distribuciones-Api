@@ -104,16 +104,16 @@
                         </a>
                     </div>
 
-                    <!-- Cliente seleccionado -->
-                    <div id="clienteElegido" class="cliente-elegido d-flex flex-wrap align-items-center gap-3">
+                    <!-- Cliente seleccionado (arranca vacío) -->
+                    <div id="clienteElegido" class="cliente-elegido d-flex flex-wrap align-items-center gap-3" hidden>
                         <span class="avatar-cliente"><i class="bi bi-person"></i></span>
                         <div>
-                            <span id="clienteNombre" class="fw-bold d-block">Carlos Rodríguez</span>
-                            <span id="clienteDoc" class="dato-gold">CC 1.234.567.890</span>
+                            <span id="clienteNombre" class="fw-bold d-block"></span>
+                            <span id="clienteDoc" class="dato-gold"></span>
                         </div>
                         <div class="contacto-cliente">
-                            <span id="clienteTel" class="d-block"><i class="bi bi-telephone me-1"></i> 300 123 4567</span>
-                            <span id="clienteCorreo" class="d-block"><i class="bi bi-envelope me-1"></i> carlos.rodriguez@gmail.com</span>
+                            <span id="clienteTel" class="d-block"></span>
+                            <span id="clienteCorreo" class="d-block"></span>
                         </div>
                         <button type="button" id="btnQuitarCliente" class="btn-quitar ms-auto" aria-label="Quitar cliente">
                             <i class="bi bi-x-lg"></i>
@@ -154,108 +154,15 @@
                                     <th scope="col" class="text-center">Acciones</th>
                                 </tr>
                             </thead>
-                            <tbody id="tablaProductosVenta">
-                                <tr data-codigo="PRO-0101" data-precio="45000" data-max="120">
-                                    <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            <span class="icono-producto"><i class="bi bi-bag"></i></span>
-                                            <div>
-                                                <span class="nombre-producto d-block">Semilla de Maíz Híbrido</span>
-                                                <span class="detalle-producto">Código: PRO-0101</span>
-                                                <span class="disponibles ms-1">Disponibles: 120 kg</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold d-block">$45.000</span>
-                                        <span class="por-unidad">por Kg</span>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="stepper">
-                                                <button type="button" class="stepper-btn btn-restar-prod" aria-label="Disminuir cantidad"><i class="bi bi-dash"></i></button>
-                                                <span class="stepper-valor">2</span>
-                                                <button type="button" class="stepper-btn btn-sumar-prod" aria-label="Aumentar cantidad"><i class="bi bi-plus"></i></button>
-                                            </div>
-                                            <span class="unidad">kg</span>
-                                        </div>
-                                    </td>
-                                    <td class="fw-bold celda-subtotal">$90.000</td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn-eliminar" aria-label="Eliminar Semilla de Maíz Híbrido">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr data-codigo="PRO-0103" data-precio="32500" data-max="25">
-                                    <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            <span class="icono-producto"><i class="bi bi-droplet"></i></span>
-                                            <div>
-                                                <span class="nombre-producto d-block">Fertilizante Líquido</span>
-                                                <span class="detalle-producto">Código: PRO-0103</span>
-                                                <span class="disponibles ms-1">Disponibles: 25 L</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold d-block">$32.500</span>
-                                        <span class="por-unidad">por L</span>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="stepper">
-                                                <button type="button" class="stepper-btn btn-restar-prod" aria-label="Disminuir cantidad"><i class="bi bi-dash"></i></button>
-                                                <span class="stepper-valor">1</span>
-                                                <button type="button" class="stepper-btn btn-sumar-prod" aria-label="Aumentar cantidad"><i class="bi bi-plus"></i></button>
-                                            </div>
-                                            <span class="unidad">L</span>
-                                        </div>
-                                    </td>
-                                    <td class="fw-bold celda-subtotal">$32.500</td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn-eliminar" aria-label="Eliminar Fertilizante Líquido">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr data-codigo="PRO-0202" data-precio="120000" data-max="5">
-                                    <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            <span class="icono-producto"><i class="bi bi-box-seam"></i></span>
-                                            <div>
-                                                <span class="nombre-producto d-block">Pulverizadora Manual</span>
-                                                <span class="detalle-producto">Código: PRO-0202</span>
-                                                <span class="disponibles ms-1">Disponibles: 5 Unidades</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold d-block">$120.000</span>
-                                        <span class="por-unidad">por Unidad</span>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="stepper">
-                                                <button type="button" class="stepper-btn btn-restar-prod" aria-label="Disminuir cantidad"><i class="bi bi-dash"></i></button>
-                                                <span class="stepper-valor">1</span>
-                                                <button type="button" class="stepper-btn btn-sumar-prod" aria-label="Aumentar cantidad"><i class="bi bi-plus"></i></button>
-                                            </div>
-                                            <span class="unidad">Unidad</span>
-                                        </div>
-                                    </td>
-                                    <td class="fw-bold celda-subtotal">$120.000</td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn-eliminar" aria-label="Eliminar Pulverizadora Manual">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
+                            <tbody id="tablaProductosVenta"></tbody>
                         </table>
                     </div>
 
-                    <p id="totalProductosTexto" class="total-productos mt-3 mb-0">Total de productos: 3</p>
+                    <p id="sinProductosVenta" class="text-center text-muted small py-3 mb-0">
+                        No hay productos agregados. Usa el buscador superior para añadir productos a la venta.
+                    </p>
+
+                    <p id="totalProductosTexto" class="total-productos mt-3 mb-0">Total de productos: 0</p>
                 </section>
 
                 <!-- Aviso sobre el inventario -->
@@ -274,7 +181,7 @@
 
                     <div class="linea-resumen">
                         <span class="texto-suave">Subtotal</span>
-                        <span id="resumenSubtotal" class="fw-bold">$242.500 COP</span>
+                        <span id="resumenSubtotal" class="fw-bold">$0 COP</span>
                     </div>
                     <div class="linea-resumen">
                         <label for="descuento" class="texto-suave mb-0">Descuento (%)</label>
@@ -320,7 +227,7 @@
 
                     <div class="total-pagar text-center my-4">
                         <p class="total-etiqueta">Total a pagar</p>
-                        <p id="resumenTotal" class="total-valor">$242.500 COP</p>
+                        <p id="resumenTotal" class="total-valor">$0 COP</p>
                     </div>
 
                     <button type="button" id="btnConfirmarVenta" class="btn btn-agro w-100 py-2">

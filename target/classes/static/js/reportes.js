@@ -5,34 +5,75 @@
 (function () {
     "use strict";
 
-    const kpis = [
-        {
-            label: "Ventas Totales (Mes)",
-            value: "$18.750.000",
-            note: "▲ 15% vs mes anterior",
-            up: true,
-            icon: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'
-        },
-        {
-            label: "Pedidos a proveedores",
-            value: "14",
-            note: "Últimos 30 días",
-            icon: '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>'
-        },
-        {
-            label: "Productos en inventario",
-            value: "147",
-            note: "Unidades totales",
-            icon: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'
-        },
-        {
-            label: "Pedidos Completados",
-            value: "8",
-            note: "Sin novedades",
-            up: true,
-            icon: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
-        }
-    ];
+    function buildLiveStats() {
+        const salesExtra = window.AgroGest.getStore("agrogest_ventas_extra", []);
+        const ordersExtra = window.AgroGest.getStore("agrogest_pedidos_extra", []);
+        const orderStates = window.AgroGest.getStore("agrogest_pedidos_estados", {});
+        const stockMap = window.AgroGest.getStockMap();
+        const baseInv = window.AgroGest.DEFAULT_INVENTORY || {};
+        const todayKey = window.AgroGest.getLocalDateKey();
+        const metrics = window.AgroGest.computeDailyMetrics(salesExtra, todayKey);
+
+        let totalUnits = 0;
+        const catUnits = { FERTILIZANTES: 0, SEMILLAS: 0, HERRAMIENTAS: 0 };
+
+        Object.keys(baseInv).forEach(function (code) {
+            const qty = stockMap[code] !== undefined ? Number(stockMap[code]) : baseInv[code].stockInicial;
+            totalUnits += qty;
+            const cat = (baseInv[code].categoria || "SEMILLAS").toUpperCase();
+            if (catUnits[cat] !== undefined) catUnits[cat] += qty;
+        });
+
+        let recibidosCount = 1; // 1 pedido recibido en la tabla base
+        Object.keys(orderStates).forEach(function (id) {
+            if (orderStates[id] === "entregado") recibidosCount += 1;
+        });
+
+        const totalPedidos = 4 + (Array.isArray(ordersExtra) ? ordersExtra.length : 0);
+
+        const kpis = [
+            {
+                label: "Ventas de Hoy",
+                value: window.AgroGest.formatShortCOP(metrics.ingresosHoy),
+                note: metrics.ventasHoy + (metrics.ventasHoy === 1 ? " venta hoy" : " ventas hoy"),
+                up: metrics.ventasHoy > 0,
+                icon: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'
+            },
+            {
+                label: "Ventas del Mes",
+                value: window.AgroGest.formatShortCOP(metrics.ventasMes),
+                note: "Mes " + todayKey.slice(0, 7),
+                up: metrics.ventasMes > 0,
+                icon: '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'
+            },
+            {
+                label: "Productos en inventario",
+                value: String(totalUnits),
+                note: "Unidades totales",
+                icon: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'
+            },
+            {
+                label: "Pedidos a proveedores",
+                value: String(totalPedidos),
+                note: recibidosCount + " recibidos",
+                up: true,
+                icon: '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>'
+            }
+        ];
+
+        const safeTotal = totalUnits > 0 ? totalUnits : 1;
+        const pctFert = Math.round((catUnits.FERTILIZANTES / safeTotal) * 100);
+        const pctSem = Math.round((catUnits.SEMILLAS / safeTotal) * 100);
+        const pctHerr = Math.max(0, 100 - pctFert - pctSem);
+
+        const inventory = [
+            { name: "Fertilizantes", percent: pctFert, color: "#D98B00" },
+            { name: "Semillas",      percent: pctSem,  color: "#2F80ED" },
+            { name: "Herramientas",  percent: pctHerr, color: "#EF4444" }
+        ];
+
+        return { kpis: kpis, inventory: inventory, totalItems: totalUnits };
+    }
 
     const sales = [
         { month: "Feb", value: 2.4 },
@@ -42,13 +83,6 @@
         { month: "Jun", value: 5.2 },
         { month: "Jul", value: 5.8, current: true }
     ];
-
-    const inventory = [
-        { name: "Fertilizantes", percent: 60, color: "#D98B00" },
-        { name: "Semillas",      percent: 25, color: "#2F80ED" },
-        { name: "Herramientas",  percent: 15, color: "#EF4444" }
-    ];
-    const totalItems = 147;
 
     const reports = [
         {
@@ -97,8 +131,8 @@
         return day + " " + MESES[d.getMonth()] + " " + d.getFullYear() + " • " + String(h).padStart(2, "0") + ":" + min + " " + suffix;
     }
 
-    function renderKpis() {
-        document.getElementById("kpis").innerHTML = kpis.map(function (k) {
+    function renderKpis(live) {
+        document.getElementById("kpis").innerHTML = live.kpis.map(function (k) {
             return (
                 '<article class="reportes-card kpi">' +
                     '<div class="kpi__icon">' + svg(k.icon, 18) + "</div>" +
@@ -127,9 +161,9 @@
         }).join("");
     }
 
-    function renderDonut() {
+    function renderDonut(live) {
         let acc = 0;
-        const stops = inventory.map(function (item) {
+        const stops = live.inventory.map(function (item) {
             const from = acc;
             acc += item.percent;
             return item.color + " " + from + "% " + acc + "%";
@@ -137,9 +171,9 @@
 
         const donut = document.getElementById("donut");
         donut.style.background = "conic-gradient(" + stops.join(", ") + ")";
-        donut.innerHTML = '<div class="donut__center"><strong>' + totalItems + "</strong><small>ítems</small></div>";
+        donut.innerHTML = '<div class="donut__center"><strong>' + live.totalItems + "</strong><small>ítems</small></div>";
 
-        document.getElementById("donutLegend").innerHTML = inventory.map(function (item) {
+        document.getElementById("donutLegend").innerHTML = live.inventory.map(function (item) {
             return '<li><i style="background:' + item.color + '"></i>' + item.name + " (" + item.percent + "%)</li>";
         }).join("");
     }
@@ -200,9 +234,10 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-        renderKpis();
+        const live = buildLiveStats();
+        renderKpis(live);
         renderBars();
-        renderDonut();
+        renderDonut(live);
         renderReports(reports);
 
         document.getElementById("filtersForm").addEventListener("submit", function (e) {
