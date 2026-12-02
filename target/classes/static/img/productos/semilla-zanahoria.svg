@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+  <rect width="600" height="360" fill="#f4f6f8"/>
+  <ellipse cx="300" cy="302" rx="150" ry="18" fill="#dfe3e8"/>
+  <!-- Lata metálica de semilla -->
+  <rect x="215" y="105" width="130" height="180" rx="10" fill="#cfd6de" stroke="#8d99a6" stroke-width="4"/>
+  <ellipse cx="280" cy="105" rx="65" ry="14" fill="#e5eaf0" stroke="#8d99a6" stroke-width="3"/>
+  <rect x="215" y="145" width="130" height="100" fill="#2d6a4f"/>
+  <rect x="215" y="145" width="130" height="14" fill="#d89500"/>
+  <circle cx="280" cy="198" r="28" fill="#ffffff" opacity="0.92"/>
+  <!-- Zanahoria dentro de la etiqueta -->
+  <path d="M275 182 Q280 205 280 218 Q285 205 285 182 Z" fill="#f97316"/>
+  <path d="M275 182 Q272 174 280 176 Q288 174 285 182" fill="#16a34a"/>
+  <!-- Zanahorias frescas al lado -->
+  <g transform="translate(360,185) rotate(22)">
+    <path d="M18 20 Q28 85 24 125 Q18 85 10 20 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.5"/>
+    <path d="M10 20 Q4 2 14 12 Q18 -2 20 14 Q26 4 22 20" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+  </g>
+  <g transform="translate(390,205) rotate(38)">
+    <path d="M15 20 Q23 75 19 108 Q14 75 8 20 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>
+    <path d="M8 20 Q4 6 12 14 Q16 2 17 15 Q22 6 19 20" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+  </g>
+</svg>

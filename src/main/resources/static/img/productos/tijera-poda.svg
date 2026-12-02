@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+  <rect width="600" height="360" fill="#f4f6f8"/>
+  <ellipse cx="300" cy="300" rx="145" ry="16" fill="#dfe3e8"/>
+  <!-- Tijera de poda profesional -->
+  <g transform="translate(300,180) rotate(-32) translate(-300,-180)">
+    <!-- Hojas de acero -->
+    <path d="M295 170 L395 130 Q410 140 395 162 L300 186 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="3.5"/>
+    <path d="M295 186 L390 218 Q402 204 388 188 L302 172 Z" fill="#94a3b8" stroke="#475569" stroke-width="3.5"/>
+    <!-- Pivote central -->
+    <circle cx="298" cy="178" r="10" fill="#d89500" stroke="#1e293b" stroke-width="3"/>
+    <!-- Mangos ergonómicos negro y dorado -->
+    <path d="M290 172 Q225 140 175 152 Q160 158 170 172 Q220 164 286 184 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+    <path d="M288 184 Q225 218 175 206 Q160 200 170 186 Q220 194 286 176 Z" fill="#d89500" stroke="#9a6700" stroke-width="3"/>
+    <!-- Resorte -->
+    <path d="M242 168 L238 192" stroke="#64748b" stroke-width="4" stroke-dasharray="4 3"/>
+  </g>
+</svg>

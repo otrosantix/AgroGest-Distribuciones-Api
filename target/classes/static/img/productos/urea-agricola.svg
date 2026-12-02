@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+  <rect width="600" height="360" fill="#f4f6f8"/>
+  <ellipse cx="300" cy="304" rx="150" ry="18" fill="#dfe3e8"/>
+  <!-- Bulto blanco de Urea 46% -->
+  <path d="M205 85 L345 85 L360 285 Q360 298 345 298 L205 298 Q190 298 190 285 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
+  <rect x="200" y="75" width="150" height="18" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="195" y="135" width="160" height="80" fill="#1d4ed8" opacity="0.9"/>
+  <rect x="195" y="135" width="160" height="12" fill="#d89500"/>
+  <circle cx="275" cy="180" r="24" fill="#ffffff" opacity="0.2"/>
+  <!-- Tazón con prills de urea -->
+  <path d="M350 258 Q405 258 430 258 Q422 296 390 296 Q358 296 350 258 Z" fill="#475569"/>
+  <g fill="#f8fafc" stroke="#cbd5e1" stroke-width="1">
+    <circle cx="372" cy="254" r="5"/>
+    <circle cx="385" cy="250" r="5"/>
+    <circle cx="398" cy="253" r="5"/>
+    <circle cx="410" cy="255" r="5"/>
+    <circle cx="378" cy="245" r="5"/>
+    <circle cx="392" cy="244" r="5"/>
+    <circle cx="404" cy="247" r="5"/>
+  </g>
+</svg>

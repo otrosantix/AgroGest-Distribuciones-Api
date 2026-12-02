@@ -51,6 +51,7 @@
     border-top-left-radius: 12px;
     border-top-right-radius: 12px;
     height: 150px;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
