@@ -101,73 +101,7 @@
                         <th style="width: 10%;">Acciones</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <!-- Fila 1 -->
-                    <tr data-codigo="PRO-0001" data-min="50" data-unidad="Kg">
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="icon-box"><i class="fa-solid fa-seedling"></i></div>
-                                <div>
-                                    <span class="producto-nombre">Semilla de Maíz Híbrido</span>
-                                    <span class="producto-codigo">Cod: PRO-0001</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>Semillas</td>
-                        <td class="fw-bold"><span class="stock-valor">120</span> <small class="text-muted fw-normal">Kg</small></td>
-                        <td class="text-muted">50 Kg</td>
-                        <td>
-                            <span class="estado-texto verde"><i class="fa-solid fa-check-circle"></i> Estable</span>
-                        </td>
-                        <td>
-                            <a href="#" class="btn-config"><i class="fa-solid fa-gear"></i> Configurar</a>
-                        </td>
-                    </tr>
-
-                    <!-- Fila 2 -->
-                    <tr data-codigo="PRO-0103" data-min="40" data-unidad="L">
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="icon-box"><i class="fa-solid fa-droplet"></i></div>
-                                <div>
-                                    <span class="producto-nombre">Fertilizante Líquido</span>
-                                    <span class="producto-codigo">Cod: PRO-0103</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>Fertilizantes</td>
-                        <td class="fw-bold"><span class="stock-valor">25</span> <small class="text-muted fw-normal">L</small></td>
-                        <td class="text-muted">40 L</td>
-                        <td>
-                            <span class="estado-texto rojo"><i class="fa-solid fa-triangle-exclamation"></i> Bajo stock</span>
-                        </td>
-                        <td>
-                            <a href="#" class="btn-config"><i class="fa-solid fa-gear"></i> Configurar</a>
-                        </td>
-                    </tr>
-
-                    <!-- Fila 3 -->
-                    <tr data-codigo="PRO-0052" data-min="5" data-unidad="Unidades">
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="icon-box"><i class="fa-solid fa-spray-can"></i></div>
-                                <div>
-                                    <span class="producto-nombre">Pulverizadora Manual</span>
-                                    <span class="producto-codigo">Cod: PRO-0052</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>Herramientas</td>
-                        <td class="fw-bold"><span class="stock-valor">8</span> <small class="text-muted fw-normal">Unidades</small></td>
-                        <td class="text-muted">5 Unidades</td>
-                        <td>
-                            <span class="estado-texto naranja"><i class="fa-solid fa-circle-exclamation"></i> Próximo a agotar</span>
-                        </td>
-                        <td>
-                            <a href="#" class="btn-config"><i class="fa-solid fa-gear"></i> Configurar</a>
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="tablaInventarioBody"></tbody>
             </table>
         </div>
 

@@ -27,13 +27,19 @@
         col.dataset.categoria = (prod.categoria || "").toUpperCase();
         col.dataset.nombre = ((prod.nombre || "") + " " + (prod.categoria || "") + " " + (prod.codigo || "")).toLowerCase();
 
+        var isInactive = (prod.estado || "Activo").toLowerCase() === "inactivo";
+        var cardClass = "card product-card h-100" + (isInactive ? " producto-inactivo" : "");
+
         var mediaHtml = prod.imagen
             ? '<img src="' + prod.imagen + '" alt="' + prod.nombre + '" style="width:100%;height:100%;object-fit:cover;">'
             : '<i class="bi ' + (prod.icono || "bi-box-seam") + '"></i>';
 
         col.innerHTML =
-            '<div class="card product-card h-100">' +
+            '<div class="' + cardClass + '">' +
                 '<div class="product-img-top">' +
+                    '<button type="button" class="delete-icon" title="Eliminar producto" aria-label="Eliminar ' + prod.nombre + '">' +
+                        '<i class="bi bi-trash3-fill"></i>' +
+                    '</button>' +
                     '<a href="editar-producto.html?id=' + encodeURIComponent(prod.id) + '" class="settings-icon" title="Editar producto" aria-label="Editar ' + prod.nombre + '">' +
                         '<i class="bi bi-gear-fill"></i>' +
                     '</a>' +
@@ -52,13 +58,51 @@
         col.querySelector(".category-badge").textContent = (prod.categoria || "GENERAL").toUpperCase();
         col.querySelector(".product-title").textContent = prod.nombre;
 
+        col.querySelector(".delete-icon").addEventListener("click", async function () {
+            if (!window.confirm('¿Estás seguro de eliminar el producto "' + prod.nombre + '"?')) {
+                return;
+            }
+
+            let deleted = false;
+            try {
+                const res = await fetch("/api/productos/" + encodeURIComponent(prod.id), {
+                    method: "DELETE"
+                });
+                if (res.ok) {
+                    deleted = true;
+                } else {
+                    const err = await res.json().catch(function () { return {}; });
+                    window.AgroGest.showToast(err.message || "No se pudo eliminar el producto.", "error");
+                    return;
+                }
+            } catch (_) {
+                deleted = true; // Fallback offline
+            }
+
+            if (deleted) {
+                const stored = window.AgroGest.getStore("agrogest_productos", []);
+                if (Array.isArray(stored)) {
+                    const updated = stored.filter(function (p) { return String(p.id) !== String(prod.id); });
+                    window.AgroGest.setStore("agrogest_productos", updated);
+                }
+                col.remove();
+                window.AgroGest.showToast("Producto eliminado: " + prod.nombre, "success");
+            }
+        });
+
         col.querySelector(".btn-agregar-carrito").addEventListener("click", function () {
             const cart = window.AgroGest.getStore("agrogest_carrito", []);
             const existing = cart.find(function (item) { return String(item.id) === String(prod.id); });
             if (existing) {
                 existing.cantidad += 1;
             } else {
-                cart.push({ id: prod.id, nombre: prod.nombre, precio: Number(prod.precioVenta) || 0, cantidad: 1 });
+                cart.push({
+                    id: prod.id,
+                    codigo: prod.codigo || "",
+                    nombre: prod.nombre,
+                    precio: Number(prod.precioVenta) || 0,
+                    cantidad: 1
+                });
             }
             window.AgroGest.setStore("agrogest_carrito", cart);
             updateCartBadge();

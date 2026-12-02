@@ -169,6 +169,20 @@
             document.getElementById("resumenTotal").textContent = window.AgroGest.formatCOP(finalTotal);
         }
 
+        function syncCartFromTable() {
+            const rows = Array.from(tbody.querySelectorAll("tr"));
+            const updatedCart = rows.map(function (row) {
+                return {
+                    id: row.dataset.idProducto ? Number(row.dataset.idProducto) : null,
+                    codigo: row.dataset.codigo || "",
+                    nombre: row.querySelector(".nombre-producto").textContent.trim(),
+                    precio: Number(row.dataset.precio) || 0,
+                    cantidad: Number(row.querySelector(".stepper-valor").textContent) || 1
+                };
+            });
+            window.AgroGest.setStore("agrogest_carrito", updatedCart);
+        }
+
         function wireRow(row) {
             const btnMinus = row.querySelector(".btn-restar-prod");
             const btnPlus = row.querySelector(".btn-sumar-prod");
@@ -181,6 +195,7 @@
                 if (current > 1) {
                     qtyEl.textContent = current - 1;
                     recalcTotals();
+                    syncCartFromTable();
                 }
             });
 
@@ -189,6 +204,7 @@
                 if (current < maxStock) {
                     qtyEl.textContent = current + 1;
                     recalcTotals();
+                    syncCartFromTable();
                 } else {
                     window.AgroGest.showToast("No hay más unidades disponibles en stock.", "error");
                 }
@@ -197,6 +213,7 @@
             btnDel.addEventListener("click", function () {
                 row.remove();
                 recalcTotals();
+                syncCartFromTable();
             });
         }
 
@@ -285,7 +302,24 @@
 
                 if (appendProductRow(match, 1)) {
                     if (inputBuscarProd) inputBuscarProd.value = "";
+                    syncCartFromTable();
                     window.AgroGest.showToast("Producto agregado: " + match.nombre, "success");
+                }
+            });
+        }
+
+        // Cargar productos agregados al carrito desde productos.html (si existen)
+        const cartItems = window.AgroGest.getStore("agrogest_carrito", []);
+        if (Array.isArray(cartItems) && cartItems.length > 0) {
+            cartItems.forEach(function (item) {
+                const prodMatch = catalog.find(function (p) {
+                    if (item.id && p.idProducto && String(p.idProducto) === String(item.id)) return true;
+                    if (item.codigo && p.codigo && p.codigo === item.codigo) return true;
+                    return item.nombre && p.nombre && p.nombre.toLowerCase() === item.nombre.toLowerCase();
+                });
+                if (prodMatch) {
+                    const qty = Math.max(1, Math.min(prodMatch.disponibles, Number(item.cantidad) || 1));
+                    appendProductRow(prodMatch, qty);
                 }
             });
         }

@@ -20,6 +20,9 @@ public class PedidoResponse {
     private String observaciones;
     private Long idProveedor;
     private String nombreProveedor;
+    private String nitProveedor;
+    private String correoProveedor;
+    private String telefonoProveedor;
     private Long idUsuario;
     private String nombreUsuario;
     private List<DetallePedidoResponse> detalles;

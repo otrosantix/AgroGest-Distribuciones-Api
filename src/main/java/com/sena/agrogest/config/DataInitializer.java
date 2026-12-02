@@ -50,21 +50,25 @@ public class DataInitializer implements CommandLineRunner {
     private void cargarProveedoresYProductosIniciales() {
         if (productoRepository.count() > 0) return;
 
-        Proveedor prov1 = new Proveedor();
-        prov1.setNombreEmpresa("AgroPro S.A.S.");
-        prov1.setNit("900.123.456-7");
-        prov1.setTelefono("6015550101");
-        prov1.setCorreo("ventas@agropro.com");
-        prov1.setDireccion("Zona Industrial Bogotá");
-        prov1 = proveedorRepository.save(prov1);
+        Proveedor prov1 = proveedorRepository.findByNit("900.123.456-7").orElseGet(() -> {
+            Proveedor p = new Proveedor();
+            p.setNombreEmpresa("AgroPro S.A.S.");
+            p.setNit("900.123.456-7");
+            p.setTelefono("6015550101");
+            p.setCorreo("ventas@agropro.com");
+            p.setDireccion("Zona Industrial Bogotá");
+            return proveedorRepository.save(p);
+        });
 
-        Proveedor prov2 = new Proveedor();
-        prov2.setNombreEmpresa("Insumos del Campo S.A.");
-        prov2.setNit("800.456.789-1");
-        prov2.setTelefono("6015550202");
-        prov2.setCorreo("contacto@insumosdelcampo.com");
-        prov2.setDireccion("Tunja, Boyacá");
-        prov2 = proveedorRepository.save(prov2);
+        Proveedor prov2 = proveedorRepository.findByNit("800.456.789-1").orElseGet(() -> {
+            Proveedor p = new Proveedor();
+            p.setNombreEmpresa("Insumos del Campo S.A.");
+            p.setNit("800.456.789-1");
+            p.setTelefono("6015550202");
+            p.setCorreo("contacto@insumosdelcampo.com");
+            p.setDireccion("Tunja, Boyacá");
+            return proveedorRepository.save(p);
+        });
 
         crearProducto("PRO-0001", "Semilla de Maíz Híbrido", "Agroseed", Categoria.SEMILLAS, "Bolsa x 1 Kg", "Kilogramos (kg)", 35000.0, 45000.0, 120, 50, "bi-flower1", "Semilla de alta calidad, ideal para climas templados y cálidos.", prov1);
         crearProducto("PRO-0103", "Fertilizante Líquido", "AgroPlus", Categoria.FERTILIZANTES, "Garrafa x 5 L", "Litros (L)", 24000.0, 32500.0, 25, 40, "bi-droplet-fill", "Fertilizante foliar de rápida absorción.", prov1);

@@ -11,6 +11,7 @@ import com.sena.agrogest.repository.HistorialPrecioRepository;
 import com.sena.agrogest.repository.ProductoRepository;
 import com.sena.agrogest.repository.ProveedorRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,7 +78,15 @@ public class ProductoService {
         if (!productoRepository.existsById(id)) {
             throw new ApiException("Producto no encontrado", HttpStatus.NOT_FOUND);
         }
-        productoRepository.deleteById(id);
+        try {
+            productoRepository.deleteById(id);
+            productoRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new ApiException(
+                    "No se puede eliminar este producto porque ya tiene ventas, pedidos o movimientos asociados. Puedes cambiar su estado a Inactivo.",
+                    HttpStatus.CONFLICT
+            );
+        }
     }
 
     public List<HistorialPrecio> obtenerHistorialPrecios(Long idProducto) {

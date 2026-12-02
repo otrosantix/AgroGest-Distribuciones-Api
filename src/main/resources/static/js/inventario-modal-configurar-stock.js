@@ -8,11 +8,23 @@ document.addEventListener("DOMContentLoaded", async function () {
     let filaActual = null;
     let stockActual = 0;
 
+    const tbody = document.getElementById("tablaInventarioBody") || document.querySelector("#tablaInventario tbody");
     const elementoModal = document.getElementById("modalStock");
     const inputCantidad = document.getElementById("cantidad");
     const tipoAjuste = document.getElementById("tipoAjuste");
     const errorModal = document.getElementById("errorModalStock");
     const btnExportar = document.getElementById("btnExportarInventario");
+
+    const CAT_ICON = {
+        SEMILLAS: "fa-seedling",
+        FERTILIZANTES: "fa-droplet",
+        HERRAMIENTAS: "fa-spray-can"
+    };
+
+    function formatCategory(cat) {
+        const raw = (cat || "GENERAL").toLowerCase();
+        return raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
 
     function updateRowStatus(fila, nuevoStock) {
         const minStock = parseInt(fila.dataset.min || "0", 10);
@@ -21,9 +33,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         estadoEl.classList.remove("verde", "rojo", "naranja");
 
-        if (nuevoStock < minStock) {
+        if (nuevoStock < minStock || (nuevoStock === 0 && minStock === 0)) {
             estadoEl.classList.add("rojo");
-            estadoEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Bajo stock';
+            estadoEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + (nuevoStock === 0 ? "Sin stock" : "Bajo stock");
         } else if (nuevoStock <= Math.round(minStock * 1.6)) {
             estadoEl.classList.add("naranja");
             estadoEl.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Próximo a agotar';
@@ -33,45 +45,106 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
-    async function applyStoredStock() {
-        let stockMap = window.AgroGest.getStockMap();
-        let idMap = {};
+    function buildRow(prod) {
+        const tr = document.createElement("tr");
+        const code = prod.codigo || ("PRO-" + String(prod.idProducto || prod.id).padStart(4, "0"));
+        const unidad = prod.unidad || "Unidades";
+        const stockMin = Number(prod.stockMinimo) || 0;
+        const stockVal = Number(prod.stockActual) || 0;
+        const catUpper = (prod.categoria || "SEMILLAS").toUpperCase();
+        const faIcon = CAT_ICON[catUpper] || "fa-box";
+
+        tr.dataset.codigo = code;
+        tr.dataset.min = String(stockMin);
+        tr.dataset.unidad = unidad;
+        if (prod.idProducto) tr.dataset.idProducto = String(prod.idProducto);
+
+        tr.innerHTML =
+            '<td>' +
+                '<div class="d-flex align-items-center gap-3">' +
+                    '<div class="icon-box"><i class="fa-solid ' + faIcon + '"></i></div>' +
+                    '<div>' +
+                        '<span class="producto-nombre"></span>' +
+                        '<span class="producto-codigo"></span>' +
+                    '</div>' +
+                '</div>' +
+            '</td>' +
+            '<td>' + formatCategory(catUpper) + '</td>' +
+            '<td class="fw-bold"><span class="stock-valor">' + stockVal + '</span> <small class="text-muted fw-normal">' + unidad + '</small></td>' +
+            '<td class="text-muted">' + stockMin + ' ' + unidad + '</td>' +
+            '<td><span class="estado-texto"></span></td>' +
+            '<td><a href="#" class="btn-config"><i class="fa-solid fa-gear"></i> Configurar</a></td>';
+
+        tr.querySelector(".producto-nombre").textContent = prod.nombre || "Producto";
+        tr.querySelector(".producto-codigo").textContent = "Cod: " + code;
+        updateRowStatus(tr, stockVal);
+        return tr;
+    }
+
+    async function loadInventoryRows() {
+        let products = null;
 
         try {
             const res = await fetch("/api/productos");
             if (res.ok) {
                 const apiProds = await res.json();
-                if (Array.isArray(apiProds) && apiProds.length > 0) {
+                if (Array.isArray(apiProds)) {
+                    products = apiProds;
                     const synced = {};
                     apiProds.forEach(function (p) {
                         synced[p.codigo] = Number(p.stockActual) || 0;
-                        idMap[p.codigo] = p.idProducto;
                     });
-                    stockMap = synced;
                     window.AgroGest.setStore("agrogest_inventario_stock", synced);
                 }
             }
         } catch (_) { /* fallback local */ }
 
-        document.querySelectorAll("#tablaInventario tbody tr").forEach(function (fila) {
-            const code = fila.dataset.codigo;
-            if (code && idMap[code]) {
-                fila.dataset.idProducto = String(idMap[code]);
+        if (!products) {
+            const storedProds = window.AgroGest.getStore("agrogest_productos", null);
+            const stockMap = window.AgroGest.getStockMap();
+            const baseInv = window.AgroGest.DEFAULT_INVENTORY || {};
+
+            if (Array.isArray(storedProds) && storedProds.length > 0) {
+                products = storedProds.map(function (p) {
+                    const code = p.codigo || ("PRO-" + String(p.id).padStart(4, "0"));
+                    return {
+                        codigo: code,
+                        nombre: p.nombre,
+                        categoria: p.categoria,
+                        unidad: p.unidad || "Unidades",
+                        stockMinimo: p.stockMinimo || 0,
+                        stockActual: stockMap[code] !== undefined ? Number(stockMap[code]) : 0
+                    };
+                });
+            } else {
+                products = Object.keys(baseInv).map(function (code) {
+                    const p = baseInv[code];
+                    return {
+                        codigo: p.codigo,
+                        nombre: p.nombre,
+                        categoria: p.categoria,
+                        unidad: p.unidad,
+                        stockMinimo: p.stockMinimo,
+                        stockActual: stockMap[code] !== undefined ? Number(stockMap[code]) : p.stockInicial
+                    };
+                });
             }
-            if (code && stockMap[code] !== undefined) {
-                const stockSpan = fila.querySelector(".stock-valor");
-                if (stockSpan) {
-                    stockSpan.textContent = stockMap[code];
-                }
-                updateRowStatus(fila, Number(stockMap[code]));
-            }
-        });
+        }
+
+        if (tbody) {
+            tbody.innerHTML = "";
+            products.forEach(function (prod) {
+                tbody.appendChild(buildRow(prod));
+            });
+        }
     }
 
-    await applyStoredStock();
+    await loadInventoryRows();
 
-    document.querySelectorAll(".btn-config").forEach(function (boton) {
-        boton.addEventListener("click", function (evento) {
+    if (tbody) {
+        tbody.addEventListener("click", function (evento) {
+            const boton = evento.target.closest(".btn-config");
+            if (!boton) return;
             evento.preventDefault();
 
             filaActual = boton.closest("tr");
@@ -91,7 +164,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             bootstrap.Modal.getOrCreateInstance(elementoModal).show();
         });
-    });
+    }
 
     const btnSumar = document.getElementById("btnSumar");
     const btnRestar = document.getElementById("btnRestar");

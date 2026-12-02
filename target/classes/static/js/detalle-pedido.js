@@ -5,6 +5,8 @@
 (function () {
     "use strict";
 
+    const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
     const DEFAULT_ORDERS = {
         "PED-0052": {
             id: "PED-0052",
@@ -76,6 +78,21 @@
         cancelado: { cls: "estado-cancelado", icon: "fa-regular fa-circle-xmark", text: "Cancelado" }
     };
 
+    const API_TO_UI_STATUS = {
+        COTIZADO: "pendiente",
+        EN_TRANSITO: "transito",
+        RECIBIDO: "entregado",
+        CANCELADO: "cancelado"
+    };
+
+    const UI_TO_API_STATUS = {
+        pendiente: "COTIZADO",
+        cotizado: "COTIZADO",
+        transito: "EN_TRANSITO",
+        entregado: "RECIBIDO",
+        cancelado: "CANCELADO"
+    };
+
     function applyStatusBadge(statusKey) {
         const meta = STATUS_BADGE[statusKey] || STATUS_BADGE.transito;
         const badge = document.getElementById("badge-estado");
@@ -87,19 +104,60 @@
         if (text) text.textContent = meta.text;
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
+    function formatApiOrder(o) {
+        const d = new Date(o.fecha);
+        const day = String(d.getDate()).padStart(2, "0");
+        const fechaStr = day + " " + MESES[d.getMonth()] + " " + d.getFullYear();
+        const horaStr = d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+        return {
+            idPedido: o.idPedido,
+            id: "PED-" + String(o.idPedido).padStart(5, "0"),
+            proveedor: o.nombreProveedor || "Proveedor",
+            nit: o.nitProveedor || ("ID #" + (o.idProveedor || "-")),
+            correo: o.correoProveedor || "Sin correo",
+            telefono: o.telefonoProveedor || "Sin teléfono",
+            fecha: fechaStr,
+            hora: horaStr,
+            entrega: o.fechaEntrega || "Por confirmar",
+            estado: API_TO_UI_STATUS[o.estado] || "pendiente",
+            insumos: Array.isArray(o.detalles) ? o.detalles.map(function (det) {
+                return {
+                    nombre: det.nombreProducto,
+                    codigo: det.codigoProducto,
+                    cantidad: det.cantidad,
+                    unidad: "Unidades",
+                    precio: det.precioUnitario,
+                    icono: "fa-box"
+                };
+            }) : []
+        };
+    }
+
+    document.addEventListener("DOMContentLoaded", async function () {
         const params = new URLSearchParams(window.location.search);
         const requestedId = (params.get("id") || "PED-0051").replace("#", "");
 
-        const extraOrders = window.AgroGest.getStore("agrogest_pedidos_extra", []);
-        const extraMatch = Array.isArray(extraOrders)
-            ? extraOrders.find(function (o) { return o.id === requestedId; })
-            : null;
+        let order = null;
+        if (/^\d+$/.test(requestedId)) {
+            try {
+                const res = await fetch("/api/pedidos/" + encodeURIComponent(requestedId));
+                if (res.ok) {
+                    const apiOrder = await res.json();
+                    order = formatApiOrder(apiOrder);
+                }
+            } catch (_) { /* fallback local */ }
+        }
 
-        const order = extraMatch || DEFAULT_ORDERS[requestedId] || DEFAULT_ORDERS["PED-0051"];
+        if (!order) {
+            const extraOrders = window.AgroGest.getStore("agrogest_pedidos_extra", []);
+            const extraMatch = Array.isArray(extraOrders)
+                ? extraOrders.find(function (o) { return o.id === requestedId; })
+                : null;
+            order = extraMatch || DEFAULT_ORDERS[requestedId] || DEFAULT_ORDERS["PED-0051"];
+        }
 
         const savedStates = window.AgroGest.getStore("agrogest_pedidos_estados", {});
-        const currentStatus = savedStates[order.id] || order.estado || "transito";
+        let currentStatus = order.idPedido ? order.estado : (savedStates[order.id] || order.estado || "transito");
         const normalizedSelectStatus = currentStatus === "cotizado" ? "pendiente" : currentStatus;
 
         document.title = "Detalle del pedido #" + order.id + " - AgroGest";
@@ -148,14 +206,22 @@
         document.getElementById("total-final").textContent = window.AgroGest.formatCOP(total);
 
         const selectEstado = document.getElementById("estado-pedido");
+        const btnVolver = document.getElementById("btn-volver");
+        const btnExportar = document.getElementById("btn-exportar");
+        const btnGuardar = document.getElementById("btn-guardar");
+
+        function lockIfFinalized(statusKey) {
+            if (statusKey === "entregado" || statusKey === "cancelado") {
+                if (selectEstado) selectEstado.disabled = true;
+                if (btnGuardar) btnGuardar.disabled = true;
+            }
+        }
+
         if (selectEstado) {
             selectEstado.value = normalizedSelectStatus;
         }
         applyStatusBadge(currentStatus);
-
-        const btnVolver = document.getElementById("btn-volver");
-        const btnExportar = document.getElementById("btn-exportar");
-        const btnGuardar = document.getElementById("btn-guardar");
+        lockIfFinalized(currentStatus);
 
         if (btnVolver) {
             btnVolver.addEventListener("click", function () {
@@ -170,8 +236,32 @@
         }
 
         if (btnGuardar && selectEstado) {
-            btnGuardar.addEventListener("click", function () {
+            btnGuardar.addEventListener("click", async function () {
                 const chosen = selectEstado.value;
+                const apiEstado = UI_TO_API_STATUS[chosen] || "COTIZADO";
+
+                if (order.idPedido) {
+                    try {
+                        const res = await fetch(
+                            "/api/pedidos/" + encodeURIComponent(order.idPedido) + "/estado?estado=" + encodeURIComponent(apiEstado),
+                            { method: "PUT" }
+                        );
+                        if (!res.ok) {
+                            const err = await res.json().catch(function () { return {}; });
+                            window.AgroGest.showToast(err.message || "Error al actualizar el estado del pedido.", "error");
+                            return;
+                        }
+                        applyStatusBadge(chosen);
+                        lockIfFinalized(chosen);
+                        if (chosen === "entregado") {
+                            window.AgroGest.showToast("Pedido marcado como Entregado. Los productos se sumaron automáticamente al inventario.", "success");
+                        } else {
+                            window.AgroGest.showToast("Estado del pedido actualizado a: " + STATUS_BADGE[chosen].text, "success");
+                        }
+                        return;
+                    } catch (_) { /* fallback local */ }
+                }
+
                 applyStatusBadge(chosen);
                 const map = window.AgroGest.getStore("agrogest_pedidos_estados", {});
                 map[order.id] = chosen;

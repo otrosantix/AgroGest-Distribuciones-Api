@@ -38,7 +38,7 @@
             id: "PED-" + String(o.idPedido).padStart(5, "0"),
             idPedido: o.idPedido,
             proveedor: o.nombreProveedor || "Proveedor",
-            nit: "ID #" + (o.idProveedor || "-"),
+            nit: o.nitProveedor || ("ID #" + (o.idProveedor || "-")),
             fecha: fechaStr,
             hora: horaStr,
             estado: API_ESTADO_MAP[o.estado] || "cotizado",
@@ -84,7 +84,6 @@
 
         if (!tbody) return;
 
-        // Cargar pedidos reales desde MySQL si está disponible
         let apiProducts = [];
         let apiProviders = [];
         try {
@@ -195,111 +194,216 @@
             });
         });
 
+        // -------- Modal Nuevo Pedido (productos reales filtrados por proveedor) --------
         const formNuevoPedido = document.getElementById("formNuevoPedido");
         const modalEl = document.getElementById("modalNuevoPedido");
         const selectProv = document.getElementById("pedidoProveedor");
+        const selectProd = document.getElementById("pedidoProducto");
+        const inputCant = document.getElementById("pedidoCantidad");
+        const inputPrecio = document.getElementById("pedidoPrecio");
+        const btnAddItem = document.getElementById("btnAgregarProductoPedido");
+        const tablaItems = document.getElementById("tablaItemsPedido");
+        const emptyItemsMsg = document.getElementById("sinItemsPedido");
+        const totalTexto = document.getElementById("pedidoTotalTexto");
+        const ayudaProv = document.getElementById("ayudaProductosProveedor");
+        const inputFechaEntrega = document.getElementById("pedidoFechaEntrega");
+        const inputObs = document.getElementById("pedidoObservaciones");
+
+        let orderItems = [];
+
+        if (inputFechaEntrega) {
+            inputFechaEntrega.min = new Date().toISOString().split("T")[0];
+        }
 
         if (selectProv && Array.isArray(apiProviders) && apiProviders.length > 0) {
-            selectProv.innerHTML = "";
+            selectProv.innerHTML = '<option value="" selected disabled>Selecciona un proveedor...</option>';
             apiProviders.forEach(function (p) {
                 const opt = document.createElement("option");
-                opt.value = p.idProveedor + "|" + p.nombreEmpresa + "|" + (p.nit || "");
-                opt.textContent = p.nombreEmpresa;
+                opt.value = String(p.idProveedor);
+                opt.dataset.nombre = p.nombreEmpresa;
+                opt.dataset.nit = p.nit || "";
+                opt.textContent = p.nombreEmpresa + (p.nit ? " (NIT: " + p.nit + ")" : "");
                 selectProv.appendChild(opt);
             });
-        } else {
-            const extraProviders = window.AgroGest.getStore("agrogest_proveedores", []);
-            if (selectProv && Array.isArray(extraProviders)) {
-                extraProviders.forEach(function (p) {
-                    const opt = document.createElement("option");
-                    opt.value = "|" + p.empresa + "|" + (p.nit || "900.000.000-1");
-                    opt.textContent = p.empresa;
-                    selectProv.appendChild(opt);
+        }
+
+        function renderOrderItems() {
+            if (!tablaItems) return;
+            tablaItems.innerHTML = "";
+            let total = 0;
+
+            orderItems.forEach(function (it, idx) {
+                const sub = it.cantidad * it.precioUnitario;
+                total += sub;
+                const tr = document.createElement("tr");
+                tr.innerHTML =
+                    '<td><strong class="d-block small">' + it.nombre + '</strong><small class="text-muted">' + it.codigo + '</small></td>' +
+                    '<td class="text-center">' + it.cantidad + '</td>' +
+                    '<td class="text-end">' + window.AgroGest.formatShortCOP(it.precioUnitario) + '</td>' +
+                    '<td class="text-end fw-bold">' + window.AgroGest.formatShortCOP(sub) + '</td>' +
+                    '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-quitar-item" data-idx="' + idx + '"><i class="bi bi-trash3"></i></button></td>';
+                tablaItems.appendChild(tr);
+            });
+
+            if (emptyItemsMsg) emptyItemsMsg.hidden = orderItems.length > 0;
+            if (totalTexto) totalTexto.textContent = window.AgroGest.formatCOP(total);
+
+            tablaItems.querySelectorAll(".btn-quitar-item").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    orderItems.splice(Number(btn.dataset.idx), 1);
+                    renderOrderItems();
                 });
-            }
+            });
+        }
+
+        if (selectProv && selectProd) {
+            selectProv.addEventListener("change", function () {
+                const provId = Number(selectProv.value);
+                orderItems = [];
+                renderOrderItems();
+
+                const prodsDelProveedor = apiProducts.filter(function (pr) {
+                    return Number(pr.idProveedor) === provId;
+                });
+
+                selectProd.innerHTML = "";
+                if (prodsDelProveedor.length === 0) {
+                    selectProd.innerHTML = '<option value="" selected disabled>Este proveedor no tiene productos registrados</option>';
+                    selectProd.disabled = true;
+                    if (btnAddItem) btnAddItem.disabled = true;
+                    if (inputPrecio) inputPrecio.value = "";
+                    if (ayudaProv) ayudaProv.textContent = "Este proveedor aún no tiene productos asociados en tu catálogo.";
+                    return;
+                }
+
+                selectProd.innerHTML = '<option value="" selected disabled>Selecciona un producto...</option>';
+                prodsDelProveedor.forEach(function (pr) {
+                    const opt = document.createElement("option");
+                    opt.value = String(pr.idProducto);
+                    opt.dataset.codigo = pr.codigo;
+                    opt.dataset.nombre = pr.nombre;
+                    opt.dataset.precioCompra = String(pr.precioCompra || 0);
+                    opt.textContent = pr.codigo + " - " + pr.nombre + " (Stock actual: " + (pr.stockActual || 0) + ")";
+                    selectProd.appendChild(opt);
+                });
+
+                selectProd.disabled = false;
+                if (btnAddItem) btnAddItem.disabled = false;
+                if (inputPrecio) inputPrecio.value = "";
+                if (ayudaProv) ayudaProv.textContent = "Mostrando " + prodsDelProveedor.length + " producto(s) suministrados por este proveedor.";
+            });
+
+            selectProd.addEventListener("change", function () {
+                const opt = selectProd.options[selectProd.selectedIndex];
+                if (opt && opt.dataset.precioCompra && inputPrecio) {
+                    inputPrecio.value = opt.dataset.precioCompra;
+                }
+            });
+        }
+
+        if (btnAddItem) {
+            btnAddItem.addEventListener("click", function () {
+                if (!selectProd || !selectProd.value) {
+                    window.AgroGest.showToast("Selecciona un producto del proveedor.", "error");
+                    return;
+                }
+                const opt = selectProd.options[selectProd.selectedIndex];
+                const idProducto = Number(selectProd.value);
+                const cantidad = Number(inputCant ? inputCant.value : 0);
+                const precioUnitario = Number(inputPrecio ? inputPrecio.value : 0);
+
+                if (cantidad <= 0 || precioUnitario <= 0) {
+                    window.AgroGest.showToast("Ingresa una cantidad y precio unitario válidos.", "error");
+                    return;
+                }
+
+                const existing = orderItems.find(function (it) { return it.idProducto === idProducto; });
+                if (existing) {
+                    existing.cantidad += cantidad;
+                    existing.precioUnitario = precioUnitario;
+                } else {
+                    orderItems.push({
+                        idProducto: idProducto,
+                        codigo: opt.dataset.codigo || "",
+                        nombre: opt.dataset.nombre || opt.textContent,
+                        cantidad: cantidad,
+                        precioUnitario: precioUnitario
+                    });
+                }
+
+                renderOrderItems();
+                selectProd.selectedIndex = 0;
+                if (inputCant) inputCant.value = "10";
+                if (inputPrecio) inputPrecio.value = "";
+            });
         }
 
         if (formNuevoPedido && modalEl) {
             formNuevoPedido.addEventListener("submit", async function (event) {
                 event.preventDefault();
-                if (!formNuevoPedido.checkValidity()) {
+                if (!selectProv || !selectProv.value) {
                     formNuevoPedido.classList.add("was-validated");
+                    window.AgroGest.showToast("Selecciona un proveedor.", "error");
                     return;
                 }
 
-                const provParts = selectProv.value.split("|");
-                const idProveedor = provParts[0] && !Number.isNaN(Number(provParts[0])) ? Number(provParts[0]) : (apiProviders[0] ? apiProviders[0].idProveedor : null);
-                const provNombre = provParts[1] || provParts[0];
-                const insumoNombre = document.getElementById("pedidoInsumo").value.trim();
-                const cantidad = Number(document.getElementById("pedidoCantidad").value) || 1;
-                const precio = Number(document.getElementById("pedidoPrecio").value) || 0;
-
-                if (idProveedor && Array.isArray(apiProducts) && apiProducts.length > 0) {
-                    const matchedProd = apiProducts.find(function (pr) {
-                        return pr.nombre.toLowerCase().includes(insumoNombre.toLowerCase());
-                    }) || apiProducts[0];
-
-                    const idUsuario = Number(sessionStorage.getItem("agrogest_usuario_id") || "1");
-                    try {
-                        const res = await fetch("/api/pedidos", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                idProveedor: idProveedor,
-                                idUsuario: idUsuario,
-                                observaciones: "Insumo solicitado: " + insumoNombre,
-                                detalles: [{ idProducto: matchedProd.idProducto, cantidad: cantidad, precioUnitario: precio }]
-                            })
-                        });
-                        if (res.ok) {
-                            const created = await res.json();
-                            const formatted = formatApiOrder(created);
-                            tbody.insertBefore(createExtraOrderRow(formatted), tbody.firstChild);
-                            updateCounters();
-                            filtrarPedidos();
-                            formNuevoPedido.reset();
-                            formNuevoPedido.classList.remove("was-validated");
-                            bootstrap.Modal.getInstance(modalEl).hide();
-                            window.AgroGest.showToast("Pedido #" + formatted.id + " guardado en MySQL.", "success");
-                            return;
-                        }
-                    } catch (_) { /* fallback local */ }
+                if (orderItems.length === 0) {
+                    window.AgroGest.showToast("Agrega al menos un producto del proveedor al pedido.", "error");
+                    return;
                 }
 
-                const total = cantidad * precio;
-                const currentExtra = window.AgroGest.getStore("agrogest_pedidos_extra", []);
-                const nextId = "PED-00" + (53 + currentExtra.length);
-                const now = new Date();
-                const fecha = String(now.getDate()).padStart(2, "0") + " " + MESES[now.getMonth()] + " " + now.getFullYear();
+                const idProveedor = Number(selectProv.value);
+                const idUsuario = Number(sessionStorage.getItem("agrogest_usuario_id") || "1");
 
-                const newOrder = {
-                    id: nextId,
-                    proveedor: provNombre,
-                    nit: provParts[2] || "900.123.456-7",
-                    correo: "ventas@proveedor.com",
-                    telefono: "+57 601 555 0101",
-                    fecha: fecha,
-                    hora: now.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
-                    entrega: "Por confirmar",
-                    estado: "cotizado",
-                    insumos: [{ nombre: insumoNombre, codigo: "INS-001", cantidad: cantidad, unidad: "Unidades", precio: precio }],
-                    total: total
-                };
+                try {
+                    const res = await fetch("/api/pedidos", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            idProveedor: idProveedor,
+                            idUsuario: idUsuario,
+                            fechaEntrega: inputFechaEntrega && inputFechaEntrega.value ? inputFechaEntrega.value : null,
+                            observaciones: inputObs ? inputObs.value.trim() : "",
+                            detalles: orderItems.map(function (it) {
+                                return {
+                                    idProducto: it.idProducto,
+                                    cantidad: it.cantidad,
+                                    precioUnitario: it.precioUnitario
+                                };
+                            })
+                        })
+                    });
 
-                currentExtra.push(newOrder);
-                window.AgroGest.setStore("agrogest_pedidos_extra", currentExtra);
+                    if (!res.ok) {
+                        const err = await res.json().catch(function () { return {}; });
+                        window.AgroGest.showToast(err.message || "Error al registrar el pedido.", "error");
+                        return;
+                    }
 
-                tbody.insertBefore(createExtraOrderRow(newOrder), tbody.firstChild);
-                updateCounters();
-                filtrarPedidos();
+                    const created = await res.json();
+                    const formatted = formatApiOrder(created);
+                    tbody.insertBefore(createExtraOrderRow(formatted), tbody.firstChild);
+                    updateCounters();
+                    filtrarPedidos();
 
-                formNuevoPedido.reset();
-                formNuevoPedido.classList.remove("was-validated");
-                bootstrap.Modal.getInstance(modalEl).hide();
-                window.AgroGest.showToast("Pedido #" + nextId + " creado correctamente.", "success");
+                    orderItems = [];
+                    renderOrderItems();
+                    formNuevoPedido.reset();
+                    formNuevoPedido.classList.remove("was-validated");
+                    if (selectProd) {
+                        selectProd.innerHTML = '<option value="" selected>Primero selecciona un proveedor...</option>';
+                        selectProd.disabled = true;
+                    }
+                    if (btnAddItem) btnAddItem.disabled = true;
+                    bootstrap.Modal.getInstance(modalEl).hide();
+                    window.AgroGest.showToast("Pedido #" + formatted.id + " guardado en MySQL.", "success");
+                } catch (_) {
+                    window.AgroGest.showToast("No se pudo conectar con el servidor para guardar el pedido.", "error");
+                }
             });
         }
 
+        renderOrderItems();
         updateCounters();
     });
 })();

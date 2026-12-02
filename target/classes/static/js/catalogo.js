@@ -37,6 +37,7 @@
                 nombre:      p.nombre      || "Producto",
                 categoria:   (p.categoria   || "GENERAL").toUpperCase(),
                 precioVenta: Number(p.precioVenta) || 0,
+                estado:      p.estado       || "Activo",
                 icono:       p.icono        || "bi-box-seam",
                 imagen:      p.imagen       || "",
                 descripcion: p.descripcion  || ""
@@ -51,12 +52,15 @@
         col.dataset.categoria = prod.categoria;
         col.dataset.nombre = (prod.nombre + " " + prod.categoria).toLowerCase();
 
+        var isInactive = (prod.estado || "Activo").toLowerCase() === "inactivo";
+        var cardClass = "card product-card h-100" + (isInactive ? " producto-inactivo" : "");
+
         var mediaHtml = prod.imagen
             ? '<img src="' + prod.imagen + '" alt="' + prod.nombre + '" style="width:100%;height:100%;object-fit:cover;">'
             : '<i class="bi ' + prod.icono + '"></i>';
 
         col.innerHTML =
-            '<div class="card product-card h-100">' +
+            '<div class="' + cardClass + '">' +
                 '<div class="product-img-top">' +
                     mediaHtml +
                 '</div>' +
@@ -88,6 +92,7 @@
                             nombre:      p.nombre || "Producto",
                             categoria:   (p.categoria || "GENERAL").toUpperCase(),
                             precioVenta: Number(p.precioVenta) || 0,
+                            estado:      p.estado || "Activo",
                             icono:       p.icono || "bi-box-seam",
                             imagen:      p.imagen || "",
                             descripcion: p.descripcion || ""

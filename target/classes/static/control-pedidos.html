@@ -229,7 +229,7 @@
 
         <!-- Modal Nuevo Pedido -->
         <div class="modal fade" id="modalNuevoPedido" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title fw-bold">Solicitar <span class="texto-dorado">Nuevo Pedido</span></h5>
@@ -237,31 +237,74 @@
                     </div>
                     <form id="formNuevoPedido" novalidate>
                         <div class="modal-body">
-                            <div class="mb-3">
-                                <label for="pedidoProveedor" class="form-label fw-semibold small">Proveedor *</label>
-                                <select id="pedidoProveedor" class="form-select" required>
-                                    <option value="" selected disabled>Selecciona un proveedor</option>
-                                    <option value="AgroPro S.A.S.|901.234.567-8">AgroPro S.A.S.</option>
-                                    <option value="Semillas del Campo|800.123.456-3">Semillas del Campo</option>
-                                    <option value="Fertilizantes Nacionales|903.987.654-3">Fertilizantes Nacionales</option>
-                                </select>
-                                <div class="invalid-feedback">Selecciona un proveedor.</div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="pedidoInsumo" class="form-label fw-semibold small">Insumo solicitado *</label>
-                                <input type="text" id="pedidoInsumo" class="form-control" placeholder="Ej: Fertilizante NPK 50 Kg" required>
-                                <div class="invalid-feedback">Ingresa el insumo solicitado.</div>
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-6">
-                                    <label for="pedidoCantidad" class="form-label fw-semibold small">Cantidad *</label>
-                                    <input type="number" min="1" id="pedidoCantidad" class="form-control" value="10" required>
-                                    <div class="invalid-feedback">Cantidad inválida.</div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-7">
+                                    <label for="pedidoProveedor" class="form-label fw-semibold small">1. Proveedor *</label>
+                                    <select id="pedidoProveedor" class="form-select" required>
+                                        <option value="" selected disabled>Selecciona un proveedor...</option>
+                                    </select>
+                                    <div class="invalid-feedback">Selecciona un proveedor.</div>
                                 </div>
-                                <div class="col-6">
-                                    <label for="pedidoPrecio" class="form-label fw-semibold small">Precio unitario (COP) *</label>
-                                    <input type="number" min="100" id="pedidoPrecio" class="form-control" value="35000" required>
-                                    <div class="invalid-feedback">Precio inválido.</div>
+                                <div class="col-md-5">
+                                    <label for="pedidoFechaEntrega" class="form-label fw-semibold small">Fecha estimada de entrega</label>
+                                    <input type="date" id="pedidoFechaEntrega" class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 border mb-3">
+                                <p class="fw-semibold small mb-2">2. Agregar productos del proveedor</p>
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-5">
+                                        <label for="pedidoProducto" class="form-label small text-muted mb-1">Producto</label>
+                                        <select id="pedidoProducto" class="form-select" disabled>
+                                            <option value="" selected>Primero selecciona un proveedor...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label for="pedidoCantidad" class="form-label small text-muted mb-1">Cantidad</label>
+                                        <input type="number" min="1" id="pedidoCantidad" class="form-control" value="10">
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <label for="pedidoPrecio" class="form-label small text-muted mb-1">Precio compra (COP)</label>
+                                        <input type="number" min="1" id="pedidoPrecio" class="form-control" placeholder="0">
+                                    </div>
+                                    <div class="col-12 col-md-2 d-grid">
+                                        <button type="button" id="btnAgregarProductoPedido" class="btn btn-outline-agro" disabled>
+                                            <i class="bi bi-plus-lg"></i> Añadir
+                                        </button>
+                                    </div>
+                                </div>
+                                <small id="ayudaProductosProveedor" class="text-muted d-block mt-2">
+                                    Solo se muestran productos registrados en tu catálogo asociados al proveedor seleccionado.
+                                </small>
+                            </div>
+
+                            <div class="table-responsive mb-3">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th class="text-center">Cantidad</th>
+                                            <th class="text-end">Precio unit.</th>
+                                            <th class="text-end">Subtotal</th>
+                                            <th class="text-center">Quitar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablaItemsPedido"></tbody>
+                                </table>
+                                <p id="sinItemsPedido" class="text-center text-muted small py-3 mb-0">
+                                    Aún no has añadido productos a este pedido.
+                                </p>
+                            </div>
+
+                            <div class="row g-3 align-items-center">
+                                <div class="col-md-7">
+                                    <label for="pedidoObservaciones" class="form-label fw-semibold small">Observaciones (opcional)</label>
+                                    <input type="text" id="pedidoObservaciones" class="form-control" placeholder="Ej: Entregar en bodega principal">
+                                </div>
+                                <div class="col-md-5 text-md-end">
+                                    <span class="text-muted small d-block">Total estimado del pedido</span>
+                                    <strong class="fs-5 text-agro" id="pedidoTotalTexto">$0 COP</strong>
                                 </div>
                             </div>
                         </div>

@@ -120,6 +120,9 @@ public class PedidoService {
                 p.getTotal(), p.getObservaciones(),
                 p.getProveedor() != null ? p.getProveedor().getIdProveedor() : null,
                 p.getProveedor() != null ? p.getProveedor().getNombreEmpresa() : null,
+                p.getProveedor() != null ? p.getProveedor().getNit() : null,
+                p.getProveedor() != null ? p.getProveedor().getCorreo() : null,
+                p.getProveedor() != null ? p.getProveedor().getTelefono() : null,
                 p.getUsuario() != null ? p.getUsuario().getIdUsuario() : null,
                 p.getUsuario() != null ? p.getUsuario().getNombres() + " " + p.getUsuario().getApellidos() : null,
                 detResp
