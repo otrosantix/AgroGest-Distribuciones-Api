@@ -279,32 +279,128 @@
             return true;
         }
 
-        if (btnAgregarProd) {
-            btnAgregarProd.addEventListener("click", function () {
-                const query = inputBuscarProd ? inputBuscarProd.value.trim().toLowerCase() : "";
-                const cat = selectCat ? selectCat.value : "";
+        function parseScannedCode(rawText) {
+            const clean = String(rawText || "").trim();
+            if (!clean) return "";
+            if (clean.startsWith("{")) {
+                try {
+                    const obj = JSON.parse(clean);
+                    return String(obj.codigo || obj.code || obj.id || clean).trim();
+                } catch (_) { /* texto normal */ }
+            }
+            return clean;
+        }
 
-                if (!query && (!cat || cat === "Seleccionar categoría")) {
-                    window.AgroGest.showToast("Escribe el nombre/código o selecciona una categoría.", "error");
-                    return;
-                }
+        function findAndAddProduct(rawQuery, cat) {
+            const query = parseScannedCode(rawQuery).toLowerCase();
+            if (!query && (!cat || cat === "Seleccionar categoría")) {
+                window.AgroGest.showToast("Escribe o escanea un código, o selecciona una categoría.", "error");
+                return false;
+            }
 
-                const match = catalog.find(function (p) {
+            // 1. Priorizar coincidencia exacta por código (ideal para lector USB y QR)
+            let match = query ? catalog.find(function (p) {
+                return p.codigo && p.codigo.toLowerCase() === query;
+            }) : null;
+
+            // 2. Si no hay coincidencia exacta, buscar por categoría o coincidencia parcial
+            if (!match) {
+                match = catalog.find(function (p) {
                     const matchCat = !cat || cat === "Seleccionar categoría" || p.categoria.toLowerCase() === cat.toLowerCase();
                     const matchText = !query || p.nombre.toLowerCase().includes(query) || p.codigo.toLowerCase().includes(query);
                     return matchCat && matchText;
                 });
+            }
 
-                if (!match) {
-                    window.AgroGest.showToast("No se encontró un producto con ese criterio.", "error");
+            if (!match) {
+                window.AgroGest.showToast("No se encontró un producto con el código/texto: " + rawQuery, "error");
+                return false;
+            }
+
+            if (appendProductRow(match, 1)) {
+                if (inputBuscarProd) inputBuscarProd.value = "";
+                syncCartFromTable();
+                window.AgroGest.showToast("Producto agregado: " + match.nombre, "success");
+                return true;
+            }
+            return false;
+        }
+
+        if (btnAgregarProd) {
+            btnAgregarProd.addEventListener("click", function () {
+                const query = inputBuscarProd ? inputBuscarProd.value : "";
+                const cat = selectCat ? selectCat.value : "";
+                findAndAddProduct(query, cat);
+            });
+        }
+
+        // Lector USB (emula teclado y envía Enter al finalizar el escaneo)
+        if (inputBuscarProd) {
+            inputBuscarProd.focus();
+            inputBuscarProd.addEventListener("keydown", function (event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    const cat = selectCat ? selectCat.value : "";
+                    findAndAddProduct(inputBuscarProd.value, cat);
+                    inputBuscarProd.value = "";
+                    inputBuscarProd.focus();
+                }
+            });
+        }
+
+        // Escáner QR / Código de barras con cámara (html5-qrcode)
+        const btnEscanearQR = document.getElementById("btnEscanearQR");
+        const modalQR = document.getElementById("modalEscanerQR");
+        const qrEstado = document.getElementById("qrEstado");
+        let html5QrInstance = null;
+
+        async function stopQrScanner() {
+            if (html5QrInstance) {
+                try {
+                    await html5QrInstance.stop();
+                    await html5QrInstance.clear();
+                } catch (_) { /* ignorar si ya estaba detenido */ }
+                html5QrInstance = null;
+            }
+        }
+
+        if (btnEscanearQR && modalQR) {
+            btnEscanearQR.addEventListener("click", function () {
+                if (typeof window.Html5Qrcode === "undefined") {
+                    window.AgroGest.showToast("No se pudo cargar el escáner de cámara. Puedes usar el lector USB en el buscador.", "error");
                     return;
                 }
 
-                if (appendProductRow(match, 1)) {
-                    if (inputBuscarProd) inputBuscarProd.value = "";
-                    syncCartFromTable();
-                    window.AgroGest.showToast("Producto agregado: " + match.nombre, "success");
-                }
+                const modalInstance = bootstrap.Modal.getOrCreateInstance(modalQR);
+                modalInstance.show();
+
+                if (qrEstado) qrEstado.textContent = "Iniciando cámara...";
+
+                setTimeout(async function () {
+                    await stopQrScanner();
+                    html5QrInstance = new window.Html5Qrcode("qrReader");
+                    try {
+                        await html5QrInstance.start(
+                            { facingMode: "environment" },
+                            { fps: 10, qrbox: { width: 240, height: 240 } },
+                            async function (decodedText) {
+                                await stopQrScanner();
+                                modalInstance.hide();
+                                findAndAddProduct(decodedText, "");
+                            }
+                        );
+                        if (qrEstado) qrEstado.textContent = "Apunta la cámara al código QR o de barras del producto.";
+                    } catch (err) {
+                        if (qrEstado) {
+                            qrEstado.textContent = "No se pudo acceder a la cámara. Verifica permisos o usa tu lector USB.";
+                        }
+                    }
+                }, 250);
+            });
+
+            modalQR.addEventListener("hidden.bs.modal", function () {
+                stopQrScanner();
+                if (inputBuscarProd) inputBuscarProd.focus();
             });
         }
 

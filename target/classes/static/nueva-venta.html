@@ -127,9 +127,9 @@
 
                     <div class="d-flex flex-wrap gap-2 mb-4">
                         <div class="input-group buscador-producto flex-grow-1">
-                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
                             <input type="text" id="buscarProductoVenta" class="form-control"
-                                   placeholder="Buscar producto por nombre o código..."
+                                   placeholder="Buscar o escanear código (USB)..."
                                    aria-label="Buscar producto por nombre o código">
                         </div>
                         <select id="categoriaProductoVenta" class="form-select select-categoria" aria-label="Seleccionar categoría">
@@ -140,6 +140,9 @@
                         </select>
                         <button type="button" id="btnAgregarProducto" class="btn btn-agro d-flex align-items-center">
                             <i class="bi bi-plus-lg me-2"></i> Agregar producto
+                        </button>
+                        <button type="button" id="btnEscanearQR" class="btn btn-outline-agro d-flex align-items-center" title="Escanear código QR o de barras con cámara">
+                            <i class="bi bi-qr-code-scan me-2"></i> Escanear QR
                         </button>
                     </div>
 
@@ -239,6 +242,26 @@
         </div>
     </main>
 
+    <!-- Modal Escáner QR / Código de barras -->
+    <div class="modal fade" id="modalEscanerQR" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-qr-code-scan text-agro me-2"></i>Escanear Código QR / Barras
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div id="qrReader" class="rounded overflow-hidden border"></div>
+                    <p id="qrEstado" class="text-muted small mt-3 mb-0">
+                        Apunta la cámara al código QR o de barras del producto.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Pie de página -->
     <footer class="footer-agrogest text-center">
         <p>Desarrollado como proyecto de formación del SENA - Servicio Nacional de Aprendizaje, programa Tecnólogo en Análisis y Desarrollo de Software (ADSO).</p>
@@ -247,6 +270,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="js/common.js"></script>
     <script src="js/nueva-venta.js"></script>
 </body>
