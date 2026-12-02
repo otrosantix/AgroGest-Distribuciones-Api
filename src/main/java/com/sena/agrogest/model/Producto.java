@@ -54,6 +54,12 @@ public class Producto {
     @Column(length = 50)
     private String icono;
 
+    @Column(name = "imagen", columnDefinition = "LONGTEXT")
+    private String imagen;
+
+    @Column(name = "nit_proveedor", length = 25)
+    private String nitProveedor;
+
     @Column(columnDefinition = "TEXT")
     private String descripcion;
 

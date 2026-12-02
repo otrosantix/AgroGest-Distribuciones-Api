@@ -27,13 +27,17 @@
         col.dataset.categoria = (prod.categoria || "").toUpperCase();
         col.dataset.nombre = ((prod.nombre || "") + " " + (prod.categoria || "") + " " + (prod.codigo || "")).toLowerCase();
 
+        var mediaHtml = prod.imagen
+            ? '<img src="' + prod.imagen + '" alt="' + prod.nombre + '" style="width:100%;height:100%;object-fit:cover;">'
+            : '<i class="bi ' + (prod.icono || "bi-box-seam") + '"></i>';
+
         col.innerHTML =
             '<div class="card product-card h-100">' +
                 '<div class="product-img-top">' +
                     '<a href="editar-producto.html?id=' + encodeURIComponent(prod.id) + '" class="settings-icon" title="Editar producto" aria-label="Editar ' + prod.nombre + '">' +
                         '<i class="bi bi-gear-fill"></i>' +
                     '</a>' +
-                    '<i class="bi ' + (prod.icono || "bi-box-seam") + '"></i>' +
+                    mediaHtml +
                 '</div>' +
                 '<div class="card-body text-center d-flex flex-column justify-content-between p-4">' +
                     '<div>' +
@@ -93,6 +97,8 @@
                             precioVenta: p.precioVenta,
                             stockMinimo: p.stockMinimo,
                             icono: p.icono,
+                            imagen: p.imagen || "",
+                            nit: p.nitProveedor || "",
                             descripcion: p.descripcion
                         };
                     });

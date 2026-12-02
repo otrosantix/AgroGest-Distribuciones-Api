@@ -38,6 +38,7 @@
                 categoria:   (p.categoria   || "GENERAL").toUpperCase(),
                 precioVenta: Number(p.precioVenta) || 0,
                 icono:       p.icono        || "bi-box-seam",
+                imagen:      p.imagen       || "",
                 descripcion: p.descripcion  || ""
             };
         });
@@ -50,10 +51,14 @@
         col.dataset.categoria = prod.categoria;
         col.dataset.nombre = (prod.nombre + " " + prod.categoria).toLowerCase();
 
+        var mediaHtml = prod.imagen
+            ? '<img src="' + prod.imagen + '" alt="' + prod.nombre + '" style="width:100%;height:100%;object-fit:cover;">'
+            : '<i class="bi ' + prod.icono + '"></i>';
+
         col.innerHTML =
             '<div class="card product-card h-100">' +
                 '<div class="product-img-top">' +
-                    '<i class="bi ' + prod.icono + '"></i>' +
+                    mediaHtml +
                 '</div>' +
                 '<div class="card-body text-center d-flex flex-column justify-content-between p-4">' +
                     '<div>' +
@@ -84,6 +89,7 @@
                             categoria:   (p.categoria || "GENERAL").toUpperCase(),
                             precioVenta: Number(p.precioVenta) || 0,
                             icono:       p.icono || "bi-box-seam",
+                            imagen:      p.imagen || "",
                             descripcion: p.descripcion || ""
                         };
                     });

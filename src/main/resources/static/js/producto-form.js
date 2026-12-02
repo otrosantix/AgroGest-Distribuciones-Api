@@ -38,7 +38,39 @@
         const previewImg = document.getElementById("previewImagenProducto");
         const iconDefault = document.getElementById("iconoImagenDefecto");
 
+        let apiProviders = [];
+        try {
+            const resProv = await fetch("/api/proveedores");
+            if (resProv.ok) {
+                apiProviders = await resProv.json();
+                if (proveedorEl && Array.isArray(apiProviders) && apiProviders.length > 0) {
+                    proveedorEl.innerHTML = "";
+                    apiProviders.forEach(function (prov) {
+                        const opt = document.createElement("option");
+                        opt.value = prov.nombreEmpresa;
+                        opt.textContent = prov.nombreEmpresa;
+                        opt.dataset.idProveedor = String(prov.idProveedor);
+                        opt.dataset.nit = prov.nit || "";
+                        proveedorEl.appendChild(opt);
+                    });
+                    if (!isEdit && nitEl && apiProviders[0].nit) {
+                        nitEl.value = apiProviders[0].nit;
+                    }
+                }
+            }
+        } catch (_) { /* fallback opciones estáticas */ }
+
+        if (proveedorEl && nitEl) {
+            proveedorEl.addEventListener("change", function () {
+                const selectedOpt = proveedorEl.options[proveedorEl.selectedIndex];
+                if (selectedOpt && selectedOpt.dataset.nit) {
+                    nitEl.value = selectedOpt.dataset.nit;
+                }
+            });
+        }
+
         let currentProduct = null;
+        let selectedImageData = "";
         let products = window.AgroGest.getStore("agrogest_productos", []);
 
         if (isEdit && editId) {
@@ -52,7 +84,9 @@
                         nombre: p.nombre,
                         marca: p.marca,
                         categoria: p.categoria,
+                        idProveedor: p.idProveedor,
                         proveedor: p.nombreProveedor,
+                        nit: p.nitProveedor || "",
                         presentacion: p.presentacion,
                         unidad: p.unidad,
                         estado: p.estado,
@@ -60,6 +94,7 @@
                         precioVenta: p.precioVenta,
                         stockActual: p.stockActual,
                         stockMinimo: p.stockMinimo,
+                        imagen: p.imagen || "",
                         descripcion: p.descripcion
                     };
                 }
@@ -81,8 +116,13 @@
                         }
                     });
                 }
-                if (proveedorEl && currentProduct.proveedor) proveedorEl.value = currentProduct.proveedor;
-                if (nitEl) nitEl.value = currentProduct.nit || "";
+                if (proveedorEl && currentProduct.proveedor) {
+                    proveedorEl.value = currentProduct.proveedor;
+                }
+                if (nitEl) {
+                    const selectedOpt = proveedorEl ? proveedorEl.options[proveedorEl.selectedIndex] : null;
+                    nitEl.value = currentProduct.nit || (selectedOpt && selectedOpt.dataset.nit) || "";
+                }
                 if (presentacionEl) presentacionEl.value = currentProduct.presentacion || "";
                 if (unidadEl && currentProduct.unidad) unidadEl.value = currentProduct.unidad;
                 if (estadoEl && currentProduct.estado) estadoEl.value = currentProduct.estado;
@@ -90,6 +130,15 @@
                 if (ventaEl) ventaEl.value = currentProduct.precioVenta || 0;
                 if (stockMinEl) stockMinEl.value = currentProduct.stockMinimo || 0;
                 if (descEl) descEl.value = currentProduct.descripcion || "";
+
+                if (currentProduct.imagen) {
+                    selectedImageData = currentProduct.imagen;
+                    if (previewImg) {
+                        previewImg.src = currentProduct.imagen;
+                        previewImg.hidden = false;
+                    }
+                    if (iconDefault) iconDefault.hidden = true;
+                }
             }
         }
 
@@ -110,8 +159,9 @@
 
                 const reader = new FileReader();
                 reader.onload = function (e) {
+                    selectedImageData = e.target.result;
                     if (previewImg) {
-                        previewImg.src = e.target.result;
+                        previewImg.src = selectedImageData;
                         previewImg.hidden = false;
                     }
                     if (iconDefault) iconDefault.hidden = true;
@@ -142,6 +192,11 @@
                 HERRAMIENTAS: "bi-tools"
             };
 
+            const selectedOpt = proveedorEl ? proveedorEl.options[proveedorEl.selectedIndex] : null;
+            const resolvedProvId = (selectedOpt && selectedOpt.dataset.idProveedor)
+                ? Number(selectedOpt.dataset.idProveedor)
+                : (currentProduct && currentProduct.idProveedor ? currentProduct.idProveedor : 1);
+
             const apiPayload = {
                 codigo: codigoEl.value.trim(),
                 nombre: nombreEl.value.trim(),
@@ -155,8 +210,10 @@
                 stockActual: currentProduct && currentProduct.stockActual !== undefined ? currentProduct.stockActual : 0,
                 stockMinimo: Number(stockMinEl ? stockMinEl.value : 0) || 0,
                 icono: iconMap[catVal] || "bi-box-seam",
+                imagen: selectedImageData || null,
+                nitProveedor: nitEl ? nitEl.value.trim() : "",
                 descripcion: descEl ? descEl.value.trim() : "",
-                idProveedor: 1
+                idProveedor: resolvedProvId
             };
 
             try {

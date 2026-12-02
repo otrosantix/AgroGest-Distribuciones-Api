@@ -22,7 +22,9 @@ public class ProductoResponse {
     private Integer stockActual;
     private Integer stockMinimo;
     private String icono;
+    private String imagen;
     private String descripcion;
     private Long idProveedor;
     private String nombreProveedor;
+    private String nitProveedor;
 }

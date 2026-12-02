@@ -40,6 +40,8 @@ public class ProductoRequest {
     private Integer stockMinimo;
 
     private String icono;
+    private String imagen;
+    private String nitProveedor;
     private String descripcion;
     private Long idProveedor;
 }

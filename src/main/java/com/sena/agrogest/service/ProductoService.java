@@ -97,25 +97,35 @@ public class ProductoService {
         p.setStockActual(req.getStockActual());
         p.setStockMinimo(req.getStockMinimo());
         p.setIcono(req.getIcono());
+        p.setImagen(req.getImagen());
         p.setDescripcion(req.getDescripcion());
 
         if (req.getIdProveedor() != null) {
             Proveedor prov = proveedorRepository.findById(req.getIdProveedor())
                     .orElseThrow(() -> new ApiException("Proveedor no encontrado", HttpStatus.NOT_FOUND));
             p.setProveedor(prov);
+            p.setNitProveedor(req.getNitProveedor() != null && !req.getNitProveedor().isBlank()
+                    ? req.getNitProveedor()
+                    : prov.getNit());
         } else {
             p.setProveedor(null);
+            p.setNitProveedor(req.getNitProveedor());
         }
     }
 
     private ProductoResponse toResponse(Producto p) {
+        String nitProv = p.getNitProveedor();
+        if ((nitProv == null || nitProv.isBlank()) && p.getProveedor() != null) {
+            nitProv = p.getProveedor().getNit();
+        }
         return new ProductoResponse(
                 p.getIdProducto(), p.getCodigo(), p.getNombre(), p.getMarca(),
                 p.getCategoria(), p.getPresentacion(), p.getUnidad(), p.getEstado(),
                 p.getPrecioCompra(), p.getPrecioVenta(), p.getStockActual(), p.getStockMinimo(),
-                p.getIcono(), p.getDescripcion(),
+                p.getIcono(), p.getImagen(), p.getDescripcion(),
                 p.getProveedor() != null ? p.getProveedor().getIdProveedor() : null,
-                p.getProveedor() != null ? p.getProveedor().getNombreEmpresa() : null
+                p.getProveedor() != null ? p.getProveedor().getNombreEmpresa() : null,
+                nitProv
         );
     }
 }

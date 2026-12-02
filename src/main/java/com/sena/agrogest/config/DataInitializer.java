@@ -90,6 +90,7 @@ public class DataInitializer implements CommandLineRunner {
         p.setIcono(icono);
         p.setDescripcion(descripcion);
         p.setProveedor(proveedor);
+        p.setNitProveedor(proveedor != null ? proveedor.getNit() : null);
         productoRepository.save(p);
     }
 }
