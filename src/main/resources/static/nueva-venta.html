@@ -125,25 +125,36 @@
                 <section class="tarjeta p-4" aria-labelledby="titulo-productos">
                     <h2 class="titulo-seccion" id="titulo-productos">2. Productos</h2>
 
-                    <div class="d-flex flex-wrap gap-2 mb-4">
-                        <div class="input-group buscador-producto flex-grow-1">
-                            <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
-                            <input type="text" id="buscarProductoVenta" class="form-control"
-                                   placeholder="Buscar o escanear código (USB)..."
-                                   aria-label="Buscar producto por nombre o código">
+                    <div class="row g-3 mb-4 align-items-center">
+                        <div class="col-12 col-lg-4">
+                            <div class="input-group buscador-producto">
+                                <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+                                <input type="text" id="buscarProductoVenta" class="form-control"
+                                       placeholder="Buscar o escanear (USB)..."
+                                       aria-label="Buscar producto por nombre o código">
+                            </div>
                         </div>
-                        <select id="categoriaProductoVenta" class="form-select select-categoria" aria-label="Seleccionar categoría">
-                            <option selected>Seleccionar categoría</option>
-                            <option value="Semillas">Semillas</option>
-                            <option value="Fertilizantes">Fertilizantes</option>
-                            <option value="Herramientas">Herramientas</option>
-                        </select>
-                        <button type="button" id="btnAgregarProducto" class="btn btn-agro d-flex align-items-center">
-                            <i class="bi bi-plus-lg me-2"></i> Agregar producto
-                        </button>
-                        <button type="button" id="btnEscanearQR" class="btn btn-outline-agro d-flex align-items-center" title="Escanear código QR o de barras con cámara">
-                            <i class="bi bi-qr-code-scan me-2"></i> Escanear QR
-                        </button>
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <select id="categoriaProductoVenta" class="form-select select-categoria" aria-label="Seleccionar categoría">
+                                <option value="Todas" selected>Todas las categorías</option>
+                                <option value="Semillas">Semillas</option>
+                                <option value="Fertilizantes">Fertilizantes</option>
+                                <option value="Herramientas">Herramientas</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg-5">
+                            <select id="selectProductoVenta" class="form-select" aria-label="Seleccionar producto">
+                                <option value="" selected>Selecciona un producto...</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-2 justify-content-end">
+                            <button type="button" id="btnEscanearQR" class="btn btn-outline-agro d-flex align-items-center" title="Escanear código QR o de barras con cámara">
+                                <i class="bi bi-qr-code-scan me-2"></i> Escanear QR
+                            </button>
+                            <button type="button" id="btnAgregarProducto" class="btn btn-agro d-flex align-items-center">
+                                <i class="bi bi-plus-lg me-2"></i> Agregar producto
+                            </button>
+                        </div>
                     </div>
 
                     <div class="table-responsive">

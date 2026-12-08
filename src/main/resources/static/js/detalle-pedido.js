@@ -231,7 +231,55 @@
 
         if (btnExportar) {
             btnExportar.addEventListener("click", function () {
-                window.print();
+                if (!window.AgroGestPDF) {
+                    window.print();
+                    return;
+                }
+
+                const bodyRows = order.insumos.map(function (it) {
+                    const qty = Number(it.cantidad) || 0;
+                    const price = Number(it.precio) || 0;
+                    return [
+                        it.codigo || "-",
+                        it.nombre,
+                        qty + " " + (it.unidad || "Uds"),
+                        window.AgroGest.formatShortCOP(price),
+                        window.AgroGest.formatShortCOP(qty * price)
+                    ];
+                });
+
+                const ok = window.AgroGestPDF.exportTablePdf({
+                    title: "ORDEN DE PEDIDO",
+                    subtitle: "Pedido #" + order.id,
+                    filename: "orden-pedido-" + order.id + ".pdf",
+                    meta: [
+                        ["N.º Pedido", "#" + order.id],
+                        ["Estado", (STATUS_BADGE[currentStatus] && STATUS_BADGE[currentStatus].text) || currentStatus],
+                        ["Proveedor", order.proveedor],
+                        ["NIT", order.nit],
+                        ["Correo", order.correo],
+                        ["Teléfono", order.telefono],
+                        ["Fecha solicitud", order.fecha + " " + order.hora],
+                        ["Entrega estimada", order.entrega]
+                    ],
+                    head: ["Código", "Insumo / Producto", "Cantidad", "Precio Unit.", "Subtotal"],
+                    body: bodyRows,
+                    columnStyles: {
+                        2: { halign: "center" },
+                        3: { halign: "right" },
+                        4: { halign: "right" }
+                    },
+                    totals: [
+                        { label: "Subtotal:", value: window.AgroGest.formatShortCOP(total) },
+                        { label: "IVA (19%):", value: "Incluido" },
+                        { label: "TOTAL PEDIDO:", value: window.AgroGest.formatCOP(total), bold: true }
+                    ],
+                    note: "Documento generado desde AgroGest Distribuciones."
+                });
+
+                if (ok) {
+                    window.AgroGest.showToast("PDF exportado: orden-pedido-" + order.id + ".pdf", "success");
+                }
             });
         }
 

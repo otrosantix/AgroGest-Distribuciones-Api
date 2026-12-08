@@ -104,16 +104,81 @@
         }
     };
 
-    document.addEventListener("DOMContentLoaded", function () {
+    const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+    async function fetchApiSale(id) {
+        try {
+            const res = await fetch("/api/ventas/" + encodeURIComponent(id));
+            if (!res.ok) return null;
+            const v = await res.json();
+
+            let clienteDoc = "ID #" + (v.idCliente || "-");
+            let clienteCorreo = "Sin correo";
+            let clienteTel = "Sin teléfono";
+            if (v.idCliente) {
+                try {
+                    const resCli = await fetch("/api/clientes/" + encodeURIComponent(v.idCliente));
+                    if (resCli.ok) {
+                        const c = await resCli.json();
+                        clienteDoc = (c.tipoDocumento || "CC") + " " + (c.numeroDocumento || "");
+                        clienteCorreo = c.correo || "Sin correo";
+                        clienteTel = c.celular || "Sin teléfono";
+                    }
+                } catch (_) { /* opcional */ }
+            }
+
+            const d = new Date(v.fecha);
+            const fechaStr = String(d.getDate()).padStart(2, "0") + " " + MESES[d.getMonth()] + " " + d.getFullYear();
+            const horaStr = d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+            const pagoMap = { EFECTIVO: "Efectivo", NEQUI: "Nequi", TRANSFERENCIA: "Transferencia" };
+            const estadoMap = { COMPLETADA: "Completada", PENDIENTE: "Pendiente", ANULADA: "Anulada" };
+
+            return {
+                id: v.numeroFactura || ("VEN-" + String(v.idVenta).padStart(5, "0")),
+                cliente: v.nombreCliente || "Cliente",
+                documento: clienteDoc,
+                correo: clienteCorreo,
+                telefono: clienteTel,
+                fecha: fechaStr,
+                hora: horaStr,
+                pago: pagoMap[v.metodoPago] || "Efectivo",
+                transaccion: "#" + (v.numeroFactura || v.idVenta),
+                estado: estadoMap[v.estado] || "Completada",
+                subtotal: Number(v.subtotal) || 0,
+                descuento: Number(v.descuento) || 0,
+                total: Number(v.total) || 0,
+                observaciones: v.observaciones || "",
+                productos: Array.isArray(v.detalles) ? v.detalles.map(function (det) {
+                    return {
+                        nombre: det.nombreProducto,
+                        codigo: det.codigoProducto,
+                        cantidad: det.cantidad,
+                        precio: det.precioUnitario,
+                        icono: "bi-box-seam"
+                    };
+                }) : []
+            };
+        } catch (_) {
+            return null;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", async function () {
         const params = new URLSearchParams(window.location.search);
         const requestedId = (params.get("id") || "VEN-00125").replace("#", "");
 
-        const extraSales = window.AgroGest.getStore("agrogest_ventas_extra", []);
-        const extraMatch = Array.isArray(extraSales)
-            ? extraSales.find(function (s) { return s.id === requestedId; })
-            : null;
+        let sale = null;
+        if (/^\d+$/.test(requestedId)) {
+            sale = await fetchApiSale(requestedId);
+        }
 
-        const sale = extraMatch || DEFAULT_SALES[requestedId] || DEFAULT_SALES["VEN-00125"];
+        if (!sale) {
+            const extraSales = window.AgroGest.getStore("agrogest_ventas_extra", []);
+            const extraMatch = Array.isArray(extraSales)
+                ? extraSales.find(function (s) { return s.id === requestedId; })
+                : null;
+            sale = extraMatch || DEFAULT_SALES[requestedId] || DEFAULT_SALES["VEN-00125"];
+        }
 
         document.title = "AgroGest - Detalle de Venta #" + sale.id;
         document.getElementById("migaVentaId").textContent = "Detalle de venta: #" + sale.id;
@@ -179,34 +244,56 @@
         if (btnDescargar) {
             btnDescargar.addEventListener("click", function (event) {
                 event.preventDefault();
-                const lines = [
-                    "AGROGEST DISTRIBUCIONES - COMPROBANTE DE VENTA",
-                    "NIT: 900.123.456-1",
-                    "----------------------------------------------",
-                    "Venta: #" + sale.id,
-                    "Fecha: " + sale.fecha + " " + sale.hora,
-                    "Cliente: " + sale.cliente + " (CC " + sale.documento + ")",
-                    "Metodo de pago: " + sale.pago + " | Estado: " + sale.estado,
-                    "----------------------------------------------",
-                    "Productos:"
-                ];
-                sale.productos.forEach(function (p) {
-                    lines.push("- " + p.nombre + " x" + p.cantidad + " = " + window.AgroGest.formatShortCOP(p.cantidad * p.precio));
+                if (!window.AgroGestPDF) {
+                    window.print();
+                    return;
+                }
+
+                const bodyRows = sale.productos.map(function (p) {
+                    const qty = Number(p.cantidad) || 1;
+                    const price = Number(p.precio) || 0;
+                    return [
+                        p.codigo || "-",
+                        p.nombre,
+                        String(qty),
+                        window.AgroGest.formatShortCOP(price),
+                        window.AgroGest.formatShortCOP(qty * price)
+                    ];
                 });
-                lines.push("----------------------------------------------");
-                lines.push("Total final: " + window.AgroGest.formatCOP(sale.total));
 
-                const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8;" });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = "comprobante-" + sale.id + ".txt";
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
+                const ok = window.AgroGestPDF.exportTablePdf({
+                    title: "COMPROBANTE DE VENTA",
+                    subtitle: "Factura #" + sale.id,
+                    filename: "comprobante-" + sale.id + ".pdf",
+                    meta: [
+                        ["N.º Factura", "#" + sale.id],
+                        ["Fecha / Hora", sale.fecha + " " + sale.hora],
+                        ["Cliente", sale.cliente],
+                        ["Documento", sale.documento],
+                        ["Teléfono", sale.telefono],
+                        ["Correo", sale.correo],
+                        ["Método de pago", sale.pago],
+                        ["Estado", sale.estado]
+                    ],
+                    head: ["Código", "Producto", "Cant.", "Precio Unit.", "Subtotal"],
+                    body: bodyRows,
+                    columnStyles: {
+                        2: { halign: "center" },
+                        3: { halign: "right" },
+                        4: { halign: "right" }
+                    },
+                    totals: [
+                        { label: "Subtotal:", value: window.AgroGest.formatShortCOP(sale.subtotal) },
+                        { label: "Descuento:", value: "-" + window.AgroGest.formatShortCOP(sale.descuento || 0) },
+                        { label: "IVA (19%):", value: "Incluido" },
+                        { label: "TOTAL PAGADO:", value: window.AgroGest.formatCOP(sale.total), bold: true }
+                    ],
+                    note: sale.observaciones ? "Observaciones: " + sale.observaciones : "Gracias por su compra en AgroGest Distribuciones."
+                });
 
-                window.AgroGest.showToast("Comprobante descargado.", "success");
+                if (ok) {
+                    window.AgroGest.showToast("Comprobante PDF descargado: comprobante-" + sale.id + ".pdf", "success");
+                }
             });
         }
     });

@@ -275,7 +275,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(",");
             }).join("\n");
 
-            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;

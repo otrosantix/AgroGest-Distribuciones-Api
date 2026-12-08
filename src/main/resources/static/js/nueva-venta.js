@@ -85,6 +85,7 @@
         const emptyRowsMsg = document.getElementById("sinProductosVenta");
         const inputBuscarProd = document.getElementById("buscarProductoVenta");
         const selectCat = document.getElementById("categoriaProductoVenta");
+        const selectProd = document.getElementById("selectProductoVenta");
         const btnAgregarProd = document.getElementById("btnAgregarProducto");
         const inputDescuento = document.getElementById("descuento");
         const inputObs = document.getElementById("observaciones");
@@ -97,6 +98,19 @@
         let selectedClient = null;
         const clients = await loadClients();
         const catalog = await loadCatalog();
+
+        // Verificar si la caja de hoy está cerrada
+        try {
+            const resCaja = await fetch("/api/cierres-caja/estado");
+            if (resCaja.ok) {
+                const estadoCaja = await resCaja.json();
+                if (estadoCaja.cerrada) {
+                    if (btnGuardarTop) btnGuardarTop.disabled = true;
+                    if (btnConfirmar) btnConfirmar.disabled = true;
+                    window.AgroGest.showToast("La caja de hoy está cerrada. Reábrela en Control de Ventas para vender.", "error");
+                }
+            }
+        } catch (_) { /* sin servidor */ }
 
         if (selectCliente) {
             selectCliente.innerHTML = '<option value="" selected>Buscar cliente por nombre o documento...</option>';
@@ -279,6 +293,43 @@
             return true;
         }
 
+        function renderProductOptions() {
+            if (!selectProd) return;
+            const query = inputBuscarProd ? inputBuscarProd.value.trim().toLowerCase() : "";
+            const cat = selectCat ? selectCat.value : "Todas";
+
+            const filtered = catalog.filter(function (p) {
+                const isInactive = (p.estado || "Activo").toLowerCase() === "inactivo";
+                if (isInactive) return false;
+                const matchCat = !cat || cat === "Todas" || cat === "Seleccionar categoría" || p.categoria.toLowerCase() === cat.toLowerCase();
+                const matchText = !query || p.nombre.toLowerCase().includes(query) || p.codigo.toLowerCase().includes(query);
+                return matchCat && matchText;
+            });
+
+            selectProd.innerHTML = "";
+            if (filtered.length === 0) {
+                selectProd.innerHTML = '<option value="" selected disabled>Sin productos coincidentes</option>';
+                return;
+            }
+
+            const defaultOpt = document.createElement("option");
+            defaultOpt.value = "";
+            defaultOpt.selected = true;
+            defaultOpt.textContent = "Selecciona un producto (" + filtered.length + ")...";
+            selectProd.appendChild(defaultOpt);
+
+            filtered.forEach(function (p) {
+                const opt = document.createElement("option");
+                opt.value = p.codigo;
+                opt.textContent = p.nombre + " — " + window.AgroGest.formatShortCOP(p.precio) + " (Disp: " + p.disponibles + ")";
+                selectProd.appendChild(opt);
+            });
+        }
+
+        renderProductOptions();
+        if (selectCat) selectCat.addEventListener("change", renderProductOptions);
+        if (inputBuscarProd) inputBuscarProd.addEventListener("input", renderProductOptions);
+
         function parseScannedCode(rawText) {
             const clean = String(rawText || "").trim();
             if (!clean) return "";
@@ -291,23 +342,33 @@
             return clean;
         }
 
-        function findAndAddProduct(rawQuery, cat) {
+        function findAndAddProduct(rawQuery, cat, selectedCode) {
+            if (selectedCode) {
+                const byCode = catalog.find(function (p) { return p.codigo === selectedCode; });
+                if (byCode && appendProductRow(byCode, 1)) {
+                    syncCartFromTable();
+                    if (selectProd) selectProd.value = "";
+                    window.AgroGest.showToast("Producto agregado: " + byCode.nombre, "success");
+                    return true;
+                }
+            }
+
             const query = parseScannedCode(rawQuery).toLowerCase();
-            if (!query && (!cat || cat === "Seleccionar categoría")) {
-                window.AgroGest.showToast("Escribe o escanea un código, o selecciona una categoría.", "error");
+            if (!query) {
+                window.AgroGest.showToast("Selecciona un producto de la lista o escribe/escanea su código.", "error");
                 return false;
             }
 
             // 1. Priorizar coincidencia exacta por código (ideal para lector USB y QR)
-            let match = query ? catalog.find(function (p) {
+            let match = catalog.find(function (p) {
                 return p.codigo && p.codigo.toLowerCase() === query;
-            }) : null;
+            });
 
-            // 2. Si no hay coincidencia exacta, buscar por categoría o coincidencia parcial
+            // 2. Si no hay coincidencia exacta, buscar en el texto dentro de la categoría actual
             if (!match) {
                 match = catalog.find(function (p) {
-                    const matchCat = !cat || cat === "Seleccionar categoría" || p.categoria.toLowerCase() === cat.toLowerCase();
-                    const matchText = !query || p.nombre.toLowerCase().includes(query) || p.codigo.toLowerCase().includes(query);
+                    const matchCat = !cat || cat === "Todas" || cat === "Seleccionar categoría" || p.categoria.toLowerCase() === cat.toLowerCase();
+                    const matchText = p.nombre.toLowerCase().includes(query) || p.codigo.toLowerCase().includes(query);
                     return matchCat && matchText;
                 });
             }
@@ -319,6 +380,7 @@
 
             if (appendProductRow(match, 1)) {
                 if (inputBuscarProd) inputBuscarProd.value = "";
+                renderProductOptions();
                 syncCartFromTable();
                 window.AgroGest.showToast("Producto agregado: " + match.nombre, "success");
                 return true;
@@ -329,8 +391,9 @@
         if (btnAgregarProd) {
             btnAgregarProd.addEventListener("click", function () {
                 const query = inputBuscarProd ? inputBuscarProd.value : "";
-                const cat = selectCat ? selectCat.value : "";
-                findAndAddProduct(query, cat);
+                const cat = selectCat ? selectCat.value : "Todas";
+                const chosenCode = selectProd ? selectProd.value : "";
+                findAndAddProduct(query, cat, chosenCode);
             });
         }
 

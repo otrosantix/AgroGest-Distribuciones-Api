@@ -69,16 +69,21 @@
             <a href="dashboard.html">Inicio</a> / <span>Ventas</span>
         </nav>
 
-        <!-- Título, buscador y botón de nueva venta -->
+        <!-- Título, buscador y botones de acción -->
         <div class="row align-items-center g-3 mb-4">
-            <div class="col-lg-7">
-                <h1 class="titulo-pagina">Control de <span class="text-agro">Ventas</span></h1>
-                <p class="text-muted small mb-0">
+            <div class="col-lg-5">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h1 class="titulo-pagina mb-0">Control de <span class="text-agro">Ventas</span></h1>
+                    <span id="badgeEstadoCaja" class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                        <i class="bi bi-unlock me-1"></i>Caja Abierta
+                    </span>
+                </div>
+                <p class="text-muted small mb-0 mt-1">
                     Administra y consulta las ventas realizadas en
                     <span class="text-agro">AgroGest Distribuciones</span>.
                 </p>
             </div>
-            <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+            <div class="col-lg-7 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
                 <div class="input-group buscador">
                     <span class="input-group-text bg-white border-end-0 text-agro">
                         <i class="bi bi-search"></i>
@@ -86,7 +91,11 @@
                     <input type="search" id="buscarVenta" class="form-control border-start-0 ps-0"
                            placeholder="Buscar venta..." aria-label="Buscar venta">
                 </div>
-                <a href="nueva-venta.html" class="btn btn-agro d-flex align-items-center">
+                <button type="button" id="btnAbrirModalCaja" class="btn btn-outline-agro d-flex align-items-center"
+                        data-bs-toggle="modal" data-bs-target="#modalCierreCaja">
+                    <i class="bi bi-cash-coin me-2"></i><span id="textoBtnCaja">Cerrar caja</span>
+                </button>
+                <a href="nueva-venta.html" id="btnIrNuevaVenta" class="btn btn-agro d-flex align-items-center">
                     <i class="bi bi-plus-lg me-2"></i> Nueva venta
                 </a>
             </div>
@@ -304,6 +313,108 @@
         </div>
 
     </main>
+
+    <!-- Modal Cierre / Reapertura de Caja -->
+    <div class="modal fade" id="modalCierreCaja" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-cash-coin text-agro me-2"></i>Control y Cierre de <span class="text-agro">Caja</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="alertaCajaCerrada" class="alert alert-warning d-flex align-items-center gap-2 small mb-3" hidden>
+                        <i class="bi bi-lock-fill fs-5"></i>
+                        <div>
+                            <strong>La caja de hoy ya está cerrada.</strong> No se pueden registrar nuevas ventas hasta volver a abrirla.
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-6 col-md-3">
+                            <div class="p-2 rounded border bg-light">
+                                <small class="text-muted d-block">Ventas hoy</small>
+                                <strong id="cierreCantidadVentas">0</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-2 rounded border bg-light">
+                                <small class="text-muted d-block">Efectivo</small>
+                                <strong id="cierreEfectivo">$0</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-2 rounded border bg-light">
+                                <small class="text-muted d-block">Nequi</small>
+                                <strong id="cierreNequi">$0</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-2 rounded border bg-light">
+                                <small class="text-muted d-block">Transferencia</small>
+                                <strong id="cierreTransferencia">$0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded border bg-warning-subtle d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-semibold">Total recaudado hoy (<span id="cierreFechaHoy">-</span>):</span>
+                        <strong class="fs-5 text-dark" id="cierreTotalDia">$0 COP</strong>
+                    </div>
+
+                    <!-- Formulario cuando la caja está ABIERTA -->
+                    <div id="panelCerrarCaja">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-5">
+                                <label for="cierreBaseInicial" class="form-label small fw-semibold">Base inicial en caja (COP)</label>
+                                <input type="number" min="0" id="cierreBaseInicial" class="form-control" value="0">
+                            </div>
+                            <div class="col-md-7">
+                                <label for="cierreObservaciones" class="form-label small fw-semibold">Observaciones del cierre (opcional)</label>
+                                <input type="text" id="cierreObservaciones" class="form-control" placeholder="Ej: Cuadre sin novedades">
+                            </div>
+                        </div>
+                        <p class="small text-muted mb-3">
+                            Total esperado en efectivo (Base + Efectivo): <strong id="cierreTotalEsperado">$0 COP</strong>
+                        </p>
+                        <div class="d-flex justify-content-end">
+                            <button type="button" id="btnConfirmarCierreCaja" class="btn btn-agro">
+                                <i class="bi bi-lock me-2"></i>Confirmar cierre de caja
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel cuando la caja está CERRADA -->
+                    <div id="panelReabrirCaja" class="text-end" hidden>
+                        <button type="button" id="btnReabrirCaja" class="btn btn-outline-agro">
+                            <i class="bi bi-unlock me-2"></i>Volver a abrir caja
+                        </button>
+                    </div>
+
+                    <hr class="my-4">
+                    <h6 class="fw-bold small text-muted text-uppercase mb-2">Historial de cierres registrados</h6>
+                    <div class="table-responsive" style="max-height: 180px;">
+                        <table class="table table-sm align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th class="text-center">Ventas</th>
+                                    <th class="text-end">Total día</th>
+                                    <th>Estado</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaHistorialCierres">
+                                <tr><td colspan="5" class="text-center text-muted py-2">Sin cierres registrados aún.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Pie de página -->
     <footer class="footer-agrogest text-center">

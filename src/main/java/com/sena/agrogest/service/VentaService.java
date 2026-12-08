@@ -22,6 +22,7 @@ public class VentaService {
     private final UsuarioRepository usuarioRepository;
     private final ProductoRepository productoRepository;
     private final MovimientoInventarioRepository movimientoRepository;
+    private final CierreCajaRepository cierreCajaRepository;
 
     public List<VentaResponse> listarTodas() {
         return ventaRepository.findAll().stream()
@@ -37,6 +38,16 @@ public class VentaService {
 
     @Transactional
     public VentaResponse crear(VentaRequest req) {
+        java.time.LocalDate hoy = java.time.LocalDate.now();
+        cierreCajaRepository.findByFecha(hoy).ifPresent(cierre -> {
+            if (Boolean.TRUE.equals(cierre.getCerrada())) {
+                throw new ApiException(
+                        "La caja de hoy está cerrada. Reabre la caja desde Control de Ventas para registrar más ventas.",
+                        HttpStatus.CONFLICT
+                );
+            }
+        });
+
         Cliente cliente = clienteRepository.findById(req.getIdCliente())
                 .orElseThrow(() -> new ApiException("Cliente no encontrado", HttpStatus.NOT_FOUND));
         Usuario usuario = usuarioRepository.findById(req.getIdUsuario())

@@ -208,5 +208,152 @@
                 applyFilters();
             });
         });
+
+        // -------- Control y Cierre de Caja (con reapertura) --------
+        const badgeCaja = document.getElementById("badgeEstadoCaja");
+        const textoBtnCaja = document.getElementById("textoBtnCaja");
+        const alertaCajaCerrada = document.getElementById("alertaCajaCerrada");
+        const panelCerrar = document.getElementById("panelCerrarCaja");
+        const panelReabrir = document.getElementById("panelReabrirCaja");
+        const inputBase = document.getElementById("cierreBaseInicial");
+        const inputObs = document.getElementById("cierreObservaciones");
+        const btnConfirmarCierre = document.getElementById("btnConfirmarCierreCaja");
+        const btnReabrir = document.getElementById("btnReabrirCaja");
+        const tablaCierres = document.getElementById("tablaHistorialCierres");
+
+        let estadoCajaActual = { cerrada: false, totalEfectivo: 0 };
+
+        function updateExpectedCash() {
+            const base = Number(inputBase ? inputBase.value : 0) || 0;
+            const esperado = base + (Number(estadoCajaActual.totalEfectivo) || 0);
+            const elEsp = document.getElementById("cierreTotalEsperado");
+            if (elEsp) elEsp.textContent = window.AgroGest.formatCOP(esperado);
+        }
+
+        function renderCashState(estado) {
+            estadoCajaActual = estado || { cerrada: false, totalEfectivo: 0 };
+            const cerrada = !!estadoCajaActual.cerrada;
+
+            if (badgeCaja) {
+                if (cerrada) {
+                    badgeCaja.className = "badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-2";
+                    badgeCaja.innerHTML = '<i class="bi bi-lock me-1"></i>Caja Cerrada';
+                } else {
+                    badgeCaja.className = "badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2";
+                    badgeCaja.innerHTML = '<i class="bi bi-unlock me-1"></i>Caja Abierta';
+                }
+            }
+            if (textoBtnCaja) textoBtnCaja.textContent = cerrada ? "Reabrir caja" : "Cerrar caja";
+            if (alertaCajaCerrada) alertaCajaCerrada.hidden = !cerrada;
+            if (panelCerrar) panelCerrar.hidden = cerrada;
+            if (panelReabrir) panelReabrir.hidden = !cerrada;
+
+            const elFecha = document.getElementById("cierreFechaHoy");
+            const elCant = document.getElementById("cierreCantidadVentas");
+            const elEf = document.getElementById("cierreEfectivo");
+            const elNq = document.getElementById("cierreNequi");
+            const elTr = document.getElementById("cierreTransferencia");
+            const elTot = document.getElementById("cierreTotalDia");
+
+            if (elFecha) elFecha.textContent = estadoCajaActual.fecha || currentDayKey;
+            if (elCant) elCant.textContent = String(estadoCajaActual.cantidadVentas || 0);
+            if (elEf) elEf.textContent = window.AgroGest.formatShortCOP(estadoCajaActual.totalEfectivo || 0);
+            if (elNq) elNq.textContent = window.AgroGest.formatShortCOP(estadoCajaActual.totalNequi || 0);
+            if (elTr) elTr.textContent = window.AgroGest.formatShortCOP(estadoCajaActual.totalTransferencia || 0);
+            if (elTot) elTot.textContent = window.AgroGest.formatCOP(estadoCajaActual.totalDia || 0);
+
+            updateExpectedCash();
+        }
+
+        async function loadCashRegisterData() {
+            try {
+                const [resEstado, resHist] = await Promise.all([
+                    fetch("/api/cierres-caja/estado"),
+                    fetch("/api/cierres-caja")
+                ]);
+                if (resEstado.ok) {
+                    renderCashState(await resEstado.json());
+                }
+                if (resHist.ok && tablaCierres) {
+                    const list = await resHist.json();
+                    if (Array.isArray(list) && list.length > 0) {
+                        tablaCierres.innerHTML = list.map(function (c) {
+                            const badge = c.cerrada
+                                ? '<span class="badge bg-danger-subtle text-danger">Cerrada</span>'
+                                : '<span class="badge bg-success-subtle text-success">Reabierta</span>';
+                            return '<tr>' +
+                                '<td>' + c.fecha + '</td>' +
+                                '<td class="text-center">' + c.cantidadVentas + '</td>' +
+                                '<td class="text-end fw-bold">' + window.AgroGest.formatCOP(c.totalDia) + '</td>' +
+                                '<td>' + badge + '</td>' +
+                                '<td>' + (c.nombreUsuario || "-") + '</td>' +
+                            '</tr>';
+                        }).join("");
+                    } else {
+                        tablaCierres.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-2">Sin cierres registrados aún.</td></tr>';
+                    }
+                }
+            } catch (_) { /* sin servidor */ }
+        }
+
+        if (inputBase) {
+            inputBase.addEventListener("input", updateExpectedCash);
+        }
+
+        if (btnConfirmarCierre) {
+            btnConfirmarCierre.addEventListener("click", async function () {
+                if (!window.confirm("¿Confirmas cerrar la caja de hoy? No se podrán registrar más ventas hasta volver a abrirla.")) {
+                    return;
+                }
+                const idUsuario = Number(sessionStorage.getItem("agrogest_usuario_id") || "1");
+                try {
+                    const res = await fetch("/api/cierres-caja", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            idUsuario: idUsuario,
+                            baseInicial: Number(inputBase ? inputBase.value : 0) || 0,
+                            observaciones: inputObs ? inputObs.value.trim() : ""
+                        })
+                    });
+                    if (!res.ok) {
+                        const err = await res.json().catch(function () { return {}; });
+                        window.AgroGest.showToast(err.message || "No se pudo cerrar la caja.", "error");
+                        return;
+                    }
+                    await loadCashRegisterData();
+                    window.AgroGest.showToast("Cierre de caja registrado correctamente en MySQL.", "success");
+                } catch (_) {
+                    window.AgroGest.showToast("Error de conexión al cerrar la caja.", "error");
+                }
+            });
+        }
+
+        if (btnReabrir) {
+            btnReabrir.addEventListener("click", async function () {
+                if (!window.confirm("¿Deseas volver a abrir la caja de hoy para seguir registrando ventas?")) {
+                    return;
+                }
+                const idUsuario = Number(sessionStorage.getItem("agrogest_usuario_id") || "1");
+                try {
+                    const res = await fetch("/api/cierres-caja/reabrir", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ idUsuario: idUsuario })
+                    });
+                    if (!res.ok) {
+                        const err = await res.json().catch(function () { return {}; });
+                        window.AgroGest.showToast(err.message || "No se pudo reabrir la caja.", "error");
+                        return;
+                    }
+                    await loadCashRegisterData();
+                    window.AgroGest.showToast("Caja reabierta correctamente. Ya puedes registrar nuevas ventas.", "success");
+                } catch (_) {
+                    window.AgroGest.showToast("Error de conexión al reabrir la caja.", "error");
+                }
+            });
+        }
+
+        await loadCashRegisterData();
     });
 })();

@@ -84,33 +84,39 @@
         { month: "Jul", value: 5.8, current: true }
     ];
 
+    const todayIso = new Date().toISOString().slice(0, 16);
+
     const reports = [
         {
-            name: "Ventas del mes - Agosto 2026",
+            key: "ventas",
+            name: "Ventas y Facturación",
             desc: "Detalle de facturación y pagos",
             type: "Financiero",
-            date: "2026-08-13T10:00",
+            date: todayIso,
             icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'
         },
         {
+            key: "inventario",
             name: "Inventario Crítico (Stock Bajo)",
             desc: "Productos por debajo del mínimo",
             type: "Inventario",
-            date: "2026-08-12T15:30",
+            date: todayIso,
             icon: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'
         },
         {
-            name: "Pedidos a Proveedores - Agosto",
+            key: "pedidos",
+            name: "Pedidos a Proveedores",
             desc: "Estado de compras y entregas",
             type: "Compras",
-            date: "2026-08-10T11:15",
+            date: todayIso,
             icon: '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>'
         },
         {
-            name: "Análisis de Clientes (Top 10)",
-            desc: "Clientes con mayor facturación",
+            key: "clientes",
+            name: "Análisis de Clientes",
+            desc: "Clientes registrados y facturación",
             type: "Clientes",
-            date: "2026-08-08T09:00",
+            date: todayIso,
             icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/>'
         }
     ];
@@ -178,6 +184,154 @@
         }).join("");
     }
 
+    async function exportReportPdf(report) {
+        if (!window.AgroGestPDF) {
+            window.AgroGest.showToast("Exportador PDF no disponible.", "error");
+            return;
+        }
+
+        const todayStr = window.AgroGest.getLocalDateKey();
+
+        if (report.key === "ventas") {
+            let list = [];
+            try {
+                const res = await fetch("/api/ventas");
+                if (res.ok) list = await res.json();
+            } catch (_) { list = window.AgroGest.getStore("agrogest_ventas_extra", []); }
+
+            let totalSum = 0;
+            const rows = (Array.isArray(list) ? list : []).map(function (v) {
+                const tot = Number(v.total) || 0;
+                totalSum += tot;
+                return [
+                    v.numeroFactura || v.id || "-",
+                    v.nombreCliente || v.cliente || "-",
+                    (v.fecha || "").slice(0, 10),
+                    v.metodoPago || v.pago || "Efectivo",
+                    v.estado || "Completada",
+                    window.AgroGest.formatShortCOP(tot)
+                ];
+            });
+
+            window.AgroGestPDF.exportTablePdf({
+                title: "REPORTE DE VENTAS",
+                subtitle: "Corte: " + todayStr,
+                filename: "reporte-ventas-" + todayStr + ".pdf",
+                meta: [["Tipo", "Financiero"], ["Total facturas", String(rows.length)]],
+                head: ["Factura", "Cliente", "Fecha", "Pago", "Estado", "Total"],
+                body: rows.length ? rows : [["-", "Sin ventas registradas", "-", "-", "-", "$0"]],
+                columnStyles: { 5: { halign: "right" } },
+                totals: [{ label: "TOTAL FACTURADO:", value: window.AgroGest.formatCOP(totalSum), bold: true }]
+            });
+            window.AgroGest.showToast("PDF descargado: reporte-ventas-" + todayStr + ".pdf", "success");
+            return;
+        }
+
+        if (report.key === "inventario") {
+            let prods = [];
+            try {
+                const res = await fetch("/api/productos");
+                if (res.ok) prods = await res.json();
+            } catch (_) { /* fallback abajo */ }
+
+            const criticos = (Array.isArray(prods) ? prods : []).filter(function (p) {
+                return Number(p.stockActual) <= Math.round((Number(p.stockMinimo) || 0) * 1.6);
+            });
+
+            const rows = criticos.map(function (p) {
+                const act = Number(p.stockActual) || 0;
+                const min = Number(p.stockMinimo) || 0;
+                const est = act < min ? "Bajo stock" : "Próximo a agotar";
+                return [p.codigo, p.nombre, p.categoria, String(act), String(min), est];
+            });
+
+            window.AgroGestPDF.exportTablePdf({
+                title: "INVENTARIO CRÍTICO",
+                subtitle: "Corte: " + todayStr,
+                filename: "reporte-inventario-critico-" + todayStr + ".pdf",
+                meta: [["Tipo", "Inventario"], ["Productos en alerta", String(rows.length)]],
+                head: ["Código", "Producto", "Categoría", "Stock Actual", "Stock Mín.", "Estado"],
+                body: rows.length ? rows : [["-", "Todos los productos tienen stock estable", "-", "-", "-", "OK"]],
+                columnStyles: { 3: { halign: "center" }, 4: { halign: "center" } }
+            });
+            window.AgroGest.showToast("PDF descargado: reporte-inventario-critico-" + todayStr + ".pdf", "success");
+            return;
+        }
+
+        if (report.key === "pedidos") {
+            let orders = [];
+            try {
+                const res = await fetch("/api/pedidos");
+                if (res.ok) orders = await res.json();
+            } catch (_) { /* fallback */ }
+
+            let totalSum = 0;
+            const rows = (Array.isArray(orders) ? orders : []).map(function (o) {
+                const tot = Number(o.total) || 0;
+                totalSum += tot;
+                return [
+                    "PED-" + String(o.idPedido).padStart(5, "0"),
+                    o.nombreProveedor || "-",
+                    (o.fecha || "").slice(0, 10),
+                    o.estado || "-",
+                    window.AgroGest.formatShortCOP(tot)
+                ];
+            });
+
+            window.AgroGestPDF.exportTablePdf({
+                title: "PEDIDOS A PROVEEDORES",
+                subtitle: "Corte: " + todayStr,
+                filename: "reporte-pedidos-" + todayStr + ".pdf",
+                meta: [["Tipo", "Compras"], ["Total pedidos", String(rows.length)]],
+                head: ["Pedido", "Proveedor", "Fecha", "Estado", "Total"],
+                body: rows.length ? rows : [["-", "Sin pedidos registrados", "-", "-", "$0"]],
+                columnStyles: { 4: { halign: "right" } },
+                totals: [{ label: "TOTAL COMPRAS:", value: window.AgroGest.formatCOP(totalSum), bold: true }]
+            });
+            window.AgroGest.showToast("PDF descargado: reporte-pedidos-" + todayStr + ".pdf", "success");
+            return;
+        }
+
+        if (report.key === "clientes") {
+            let clientes = [];
+            let ventas = [];
+            try {
+                const [rC, rV] = await Promise.all([fetch("/api/clientes"), fetch("/api/ventas")]);
+                if (rC.ok) clientes = await rC.json();
+                if (rV.ok) ventas = await rV.json();
+            } catch (_) { /* fallback */ }
+
+            const totalsByClient = {};
+            const countByClient = {};
+            (Array.isArray(ventas) ? ventas : []).forEach(function (v) {
+                if (!v.idCliente) return;
+                totalsByClient[v.idCliente] = (totalsByClient[v.idCliente] || 0) + (Number(v.total) || 0);
+                countByClient[v.idCliente] = (countByClient[v.idCliente] || 0) + 1;
+            });
+
+            const rows = (Array.isArray(clientes) ? clientes : []).map(function (c) {
+                return [
+                    (c.tipoDocumento || "CC") + " " + (c.numeroDocumento || ""),
+                    (c.nombres + " " + c.apellidos).trim(),
+                    c.celular || "-",
+                    String(countByClient[c.idCliente] || 0),
+                    window.AgroGest.formatShortCOP(totalsByClient[c.idCliente] || 0)
+                ];
+            });
+
+            window.AgroGestPDF.exportTablePdf({
+                title: "ANÁLISIS DE CLIENTES",
+                subtitle: "Corte: " + todayStr,
+                filename: "reporte-clientes-" + todayStr + ".pdf",
+                meta: [["Tipo", "Clientes"], ["Clientes registrados", String(rows.length)]],
+                head: ["Documento", "Nombre completo", "Celular", "Compras", "Facturado"],
+                body: rows.length ? rows : [["-", "Sin clientes registrados", "-", "0", "$0"]],
+                columnStyles: { 3: { halign: "center" }, 4: { halign: "right" } }
+            });
+            window.AgroGest.showToast("PDF descargado: reporte-clientes-" + todayStr + ".pdf", "success");
+        }
+    }
+
     function renderReports(list) {
         const body = document.getElementById("reportsBody");
         const empty = document.getElementById("emptyMsg");
@@ -211,7 +365,7 @@
         body.querySelectorAll(".btn-pdf").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 const report = list[btn.dataset.index];
-                window.AgroGest.showToast("Generando PDF: " + report.name, "success");
+                exportReportPdf(report);
             });
         });
     }
@@ -300,6 +454,9 @@
     }
 
     document.addEventListener("DOMContentLoaded", async function () {
+        const dateToEl = document.getElementById("dateTo");
+        if (dateToEl) dateToEl.value = window.AgroGest.getLocalDateKey();
+
         const live = await fetchLiveStatsFromApi();
         renderKpis(live);
         renderBars();

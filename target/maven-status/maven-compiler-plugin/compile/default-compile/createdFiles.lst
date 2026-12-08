@@ -50,6 +50,7 @@ com\sena\agrogest\model\Proveedor.class
 com\sena\agrogest\repository\ClienteRepository.class
 com\sena\agrogest\dto\UsuarioRequest.class
 com\sena\agrogest\model\Rol.class
+com\sena\agrogest\dto\CierreCajaResponse.class
 com\sena\agrogest\model\CierreCaja.class
 com\sena\agrogest\model\TipoMovimiento.class
 com\sena\agrogest\dto\MovimientoInventarioResponse.class

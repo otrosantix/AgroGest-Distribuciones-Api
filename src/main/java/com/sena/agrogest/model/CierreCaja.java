@@ -43,6 +43,9 @@ public class CierreCaja {
     @Column(name = "cantidad_ventas", nullable = false)
     private Integer cantidadVentas;
 
+    @Column(nullable = false)
+    private Boolean cerrada = true;
+
     @Column(columnDefinition = "TEXT")
     private String observaciones;
 

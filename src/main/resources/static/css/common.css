@@ -290,3 +290,24 @@ body {
         transform: none;
     }
 }
+
+/* ---------- Estilos de impresión limpios ---------- */
+@media print {
+    .navbar-agrogest,
+    .footer-agrogest,
+    .migas,
+    .agro-toast,
+    button,
+    .btn,
+    select {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+    }
+
+    .page-main {
+        padding: 0 !important;
+    }
+}
